@@ -16,6 +16,7 @@
       "Bash(git commit *)"
     ]
   },
+  "model": "fable",
   "hooks": {
     "PreToolUse": [
       {
@@ -37,12 +38,14 @@
       }
     ]
   },
-  "model": "opus",
   "enableWorkflows": true,
   "feedbackDrafts": "notify",
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "medium"
+    },
+    "claude-fable-5-2": {
+      "effortLevel": "xhigh"
     }
   },
   "pluginConfigs": {
@@ -52,7 +55,7 @@
       }
     }
   },
-  "theme": "dark",
+  "theme": "auto",
   "preferredNotifChannel": "auto",
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true
