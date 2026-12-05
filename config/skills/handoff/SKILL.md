@@ -23,8 +23,9 @@ plausible.
   `git status`.
 - Where the project keeps its own context: CLAUDE.md / AGENTS.md, plan and results documents,
   prior reports. List them by path; confirm each exists with `ls`.
-- Whether the next stage is approved. Only count approval the user gave in this session or the
-  plan records.
+- Which approval state the next stage is in: not approved, approved, or approved with the start
+  held for the user's go. Only count approval the user gave in this session or the plan records;
+  approval of a plan covers all its steps.
 - Unfinished state worth knowing before starting: uncommitted files and who wrote them, running
   processes, scratch work the next stage depends on, decisions the user left open.
 - What the user set on the work: boundaries it must not cross, timeboxes, whether commits are
@@ -67,38 +68,39 @@ Read: <instruction file>; <plan or tracker> (<sections>); <status doc>;
   <results docs> (<sections>).
 [if approved] The owner approved these units and their order; bring the owner only forks that
   change scope, cost or what ships.
+[if approved, start held] The owner approved these units and their order; each unit starts only
+  on the owner's go.
 [if not approved] The plan for these units awaits the owner's approval.
 [one per boundary] <a limit the user set on the work, even when a doc records it>
 [one per group of uncommitted work] <files>: written by <who>, <state: unchecked, unexercised,
   finished>; <what to do with them>; commit with <unit>.
 [if runs or scratch matter] Keep <runs, stores, scratch>; <run> is the baseline for <unit>;
   check it with `<command>`, stop it with `<command>`.
-Timebox: about <target> a unit, <limit> at most.
+Timebox: <the user's figure, otherwise at least 2 hours> a unit.
 [if the user asked for commits] Commit nothing until every unit is done, then make one commit
   per unit: `git commit` asks for permission and would stall unattended work.
-Before any work, after reading, send the owner one opening report, in this order:
-- Goals: for each unit, what will be true when it is done, as behaviour the owner will see.
-- Why each matters to the owner: the problem it removes, with the numbers from the docs.
-- How you will use the time: the state you checked first, the cheap checks before slow ones,
-  what runs in the background while you do what, and where each unit stops.
-- Plan: numbered steps per unit, ending with the checks and the commits.
+Before any work, after reading, send the owner a read-back of four lines at most: the goal in
+  the owner's words as the docs record them, quoted; what you will do, unit by unit; anything
+  left out or changed and why; how the owner will judge the result.
 [if approved] Then start the work in the same turn without waiting; the owner corrects the brief
-  by replying if your report shows you misread it. Later updates follow the usual status rules.
+  by replying if your read-back shows you misread it. Later updates follow the usual status
+  rules.
+[if approved, start held] Then ask the owner for the go on the first unit, and again before
+  each later unit.
 [if not approved] Then wait for the owner's approval before any work.
 ```
 
 Filling rules for the writer:
 
-- Timebox: the user's figures if they gave them, otherwise about 30 minutes a unit and 1 hour at
-  most.
+- Timebox: the user's figures if they gave them, otherwise at least 2 hours a unit.
 - The reading list gives paths with section names, never their content: no results, numbers,
-  conclusions, goals, design choices or rules that the docs already carry. The reader states the
-  goals and why they matter in its opening report from what it read; that report is how the user
-  checks it understood the brief.
+  conclusions, goals, design choices or rules that the docs already carry. The reader quotes the
+  goal in its read-back from what it read; that read-back is how the user checks it understood
+  the brief.
 - A boundary line is the exception: one line per limit the user set, even when a doc records it,
   because it is the one thing the reader must not get wrong ("changes only code and models: no
   smaller search space").
-- No preamble or sign-off. A prompt past about twelve lines above the opening-report paragraph
+- No preamble or sign-off. A prompt past about twelve lines above the read-back paragraph
   carries something the repo should hold instead.
 
 ## 4. Reply

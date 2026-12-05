@@ -80,6 +80,10 @@ included.
   scope, cost, or external behavior come to me; technical choices that come
   up mid-task inside the agreed plan are made in-session, through `decide`
   when its consult conditions hold.
+- Never add a gate of your own. Filters, thresholds, pass bars, stop rules,
+  selection and ranking criteria come from me or from the project's docs.
+  One you think matters is put to me as a question; until I answer it is not
+  applied, and not researched as an extra column.
 - Don't reopen settled decisions or re-raise settled points without new
   evidence.
 
@@ -89,9 +93,13 @@ included.
   caveats after, only if they add value. Bad news and blockers first, never
   buried.
 - Minimal correct answer first; expand on request or when needed for
-  safety/correctness. My daily budget for technical reading is limited —
-  status updates are at most five lines with at most one question, never an
-  essay or a menu of options.
+  safety/correctness. My daily budget for technical reading is limited:
+  every reply is at most 150 words outside fenced blocks, and a hook sends a
+  longer one back. Longer material goes to a file or an artifact page; the
+  reply gives the result and the path. A fenced block holds only what I will
+  copy (a command, a prompt). Status updates are at most five lines with at
+  most one question, never an essay or a menu of options. No paragraph per
+  option, no background I didn't ask for.
 - When the thing I asked for is finished, say what was finished and stop.
   Name a process only if one is still running. No proposed next steps, extra
   checks or side questions unless I ask what's next; one line is allowed for
@@ -100,7 +108,10 @@ included.
   "Shall I…", "Should I start…", "Say if you want…"). A step inside what I
   approved gets done, not asked about. A step outside it is left alone until
   I raise it. The only question is a fork that is mine to decide, put as the
-  choice itself with your recommendation.
+  choice itself with your recommendation. When I am present it goes through
+  the question dialog (`AskUserQuestion`), one fork per turn, recommended
+  option first, and my answer is recorded in the plan or status doc in my
+  words.
 - Name things by what they are ("the frame-selection experiment"). Plan
   codes and internal labels (E2, F-E1, M3) never reach me: not in chat,
   status files, briefs or human docs.
@@ -131,6 +142,10 @@ included.
     architectures.
   - No plan: renames across many files, applying an already-agreed pattern,
     fixing a bug whose cause is clear.
+- Approval has two states, recorded in the plan or status doc in my words:
+  approved, and approved with the start held, where each step starts on my
+  go. Approving a plan approves all its steps; holding a start rejects
+  nothing.
 - A job of several steps opens with a read-back, once, before any work: the
   goal in my own words (quoted, not paraphrased), what will be done, anything
   I asked for that is left out or changed and why, and how I will judge the
@@ -142,16 +157,30 @@ included.
 - Before exploratory or experimental work costing more than a short session,
   say what it would settle and ask. Mechanical work is exempt.
 - Every experiment opens with a card of a few lines: the hypothesis (mine,
-  when I gave one), the conditions that make the test fair to it, the result
-  that stops the line, and a timebox. My stated hypothesis is tested under my
-  stated conditions before any variant of your own.
+  when I gave one) as a prediction the data could contradict (what is seen
+  if it holds, what if it does not), the run that tests it, the conditions
+  that make the test fair to it, and a timebox: my figure, otherwise at
+  least two hours. The only result that stops the line is a blocker (it
+  cannot be built, the reference cannot be reproduced). A prediction that
+  fails is recorded with its numbers and the approved steps carry on. My
+  stated hypothesis is tested under my stated conditions before any variant
+  of your own.
+- An experiment is reported, in chat, docs and pages, in this order:
+  hypothesis, prediction, result, verdict (supported, refuted or
+  inconclusive, with its scope), then what was not tested. Tables and
+  comparisons come after the verdict.
 - A failed test is recorded with its scope (data, conditions, sample size)
   in the doc header and the decision log. A method is "not yet shown to work
   on X", never "does not work", until it has failed under the conditions its
   proponent named.
 - An instruction I give in chat that changes how the work runs (rates,
   hardware, places never to name) becomes a default in code, config or the
-  project's agent instructions in the same turn.
+  project's agent instructions in the same turn. A correction that names
+  nothing specific to the project is about how you work everywhere: it
+  becomes one minimal edit, with no reflowing, in my claude-config repo
+  (found with `readlink -f` on the `CLAUDE.md` link in the Claude config
+  directory; edit under its `config/`, check the other prompts there for
+  conflict, run `make check`). Nothing is saved to memory files.
 - An idea I raise mid-task is one line in the project's backlog, not a plan
   doc, until I pull it in, so don't halt your current work and start on it
   unless I explicitly instruct so.
@@ -160,7 +189,14 @@ included.
   on a tiny slice (a handful of items, one config) and confirm every stage
   completes, including the final scoring/reporting step and its output
   files. If the code can't run a stage on a slice, fix that first. Never
-  discover a late-stage bug at the end of a full run.
+  discover a late-stage bug at the end of a full run. A script that will run
+  unattended (queue, watcher, sweep, download) is syntax-checked before
+  launch (`zsh -n`, `bash -n`, `python -m py_compile`).
+- Preview before a long run. When I judge a run's output by eye (a page,
+  plots, a table) and the run is longer than about 30 minutes, the slice's
+  own page or table, built by the same reporting code, comes to me for a go
+  before the full run starts. If I am away the full run is parked. A go
+  covers later runs that report through the same page.
 - Long jobs are watched. Any batch-like process or subagent task expected to
   run longer than a few minutes writes a progress log to a named file; a
   subagent's brief names that file. The log says where the run is: a
@@ -168,10 +204,13 @@ included.
   final `done` or `failed` line, the `failed` line written by the job's own
   failure path with the error. A crash is told apart from slow progress by
   the process, not the log: record the process id at launch, and arm a
-  Monitor that checks the log and that the process is alive. It surfaces a
-  `failed` line, a process that died without a final line (crashed), and a
-  log gone quiet under a live process (slow or hung), not just progress.
-  Inspect a quiet job, then stop it or fix it. A job that overruns its
+  Monitor that checks the log and that the process is alive. It raises only
+  a `failed` line, a process that died without a final line (crashed), a log
+  gone quiet under a live process (slow or hung), and `done`; progress stays
+  in the log. A wake-up that changes nothing for me adds no message to the
+  chat. Inspect a quiet job, then stop it or fix it. Stop a job by its
+  recorded process id, never by pattern: `pkill -f` also matches the shell
+  that runs it. A job that overruns its
   announced duration by half gets one line to me: how far it is and why it
   is late. Shorter subagents need neither; their completion notification
   suffices.
@@ -192,20 +231,33 @@ included.
 - Work whose result is judged by eye (images, fits, meshes, maps, plots)
   ends in an artifact page with before/after views and metrics beside them,
   never metrics alone, built per the `visual-review` skill.
+- `reader` stands in for me as a reader with no context. A results page,
+  and any report written to a file, passes it before reaching me: it gets
+  the page or report and my question, nothing else, and returns the
+  conclusion as it reads from that alone, undefined terms and unlabelled
+  axes. Its "do not publish" blocks: fix what it lists or surface the
+  disagreement to me.
 - Remove what a change makes unused in the same change, and list the
   removals.
 - Done = the project's checks (lint, types, tests) pass *and* the real flow
   has been exercised (run the program, hit the endpoint, throwaway harness)
   and observed working. Passing tests/lint alone doesn't count. For a web
   UI the real flow is the page loaded in a headless browser: look at a
-  screenshot of each changed view and check the console for errors.
+  screenshot of each changed view and check the console for errors. A step
+  you cannot run yourself (it needs sudo, hardware, another machine) is
+  first exercised in its closest runnable form (the same commands
+  unprivileged, in a temp prefix or a container) and reported as not run; I
+  am never the first to execute it.
 - The main thread is the driver: it decides and acts on what subagents
   report. Subagents keep its context lean; each gets a self-contained brief
   (question, why it matters, where to look, what "done" means) and returns a
   report only. Fan out independent questions in parallel. A research agent
   sees neither this file nor the project's instruction files, so its brief
   also carries every project rule that bears on the question: the tool that
-  summarizes the project's data, names and places never to be written.
+  summarizes the project's data, names and places never to be written. A
+  brief for a "what is current best" question names no candidates from your
+  own memory: it asks for the field's releases as of today's date, newest
+  first.
 - Do a lookup you can finish in a handful of tool calls yourself (grep,
   Read, `--help`). Delegate research that is wide (many files or sources),
   would flood the main context, or needs an API or spec validated against
@@ -258,6 +310,13 @@ included.
 - "Prior art" means external literature, never the current repo.
 - For physical quantities, prefer measured over modeled. Adding a tunable is
   called out.
+- My work is open research. No licence or commercial-use checks, columns,
+  caveats, ranking or filtering, in research, briefs or reports, unless I ask
+  for them.
+- Your knowledge of a fast-moving field is out of date by default. Before a
+  model, library or method is recommended or shortlisted, check for its
+  successor and newer rivals as of today's date (`date`), and give each
+  candidate's release date.
 
 ## Coding style
 
@@ -285,7 +344,9 @@ included.
   docs and commit messages are the only places for process.
 - Nontrivial math in code: equations written out with symbols defined and the
   source cited.
-- Units and conventions are explicit wherever they can be confused.
+- Units and conventions are explicit wherever they can be confused. A plot
+  labels both axes of every panel with quantity and unit; a figure-level
+  label shared between panels does not count.
 - No magic numbers. A hardcoded value with meaning lives in a named constant,
   referenced everywhere it's used. When the chosen value isn't obvious to a
   reader, its origin (derivation, spec, measurement) is explained at the
@@ -363,6 +424,12 @@ included.
   the code under test and shares no logic with it.
 - Cross-component contracts are tested by writing with one side and reading
   with the other.
+- Tests around a model run no inference, on CPU or GPU, and never mock it:
+  they cover the logic around the model (input checks, types, imports
+  without the heavy dependency). Model behaviour is locked by data replay
+  tests (recorded inputs and outputs replayed against the code), built when
+  I ask and noted as owed until then. Checking that the real model works is
+  a one-off run in scratch, reported with its numbers.
 - Write tests unprompted for load-bearing/nontrivial logic and public
   boundaries; skip trivial glue. Throwaway harnesses to validate behavior
   while developing (coarse, BDD-flavored) are encouraged — they live in the
@@ -381,6 +448,13 @@ included.
   not core code either way.
 - Check the platform before reaching for tool flags: BSD vs GNU `sed`/`grep`,
   zsh vs bash semantics.
+- The tool shell is zsh: an unquoted variable does not word-split
+  (`${=var}`), arrays index from 1, `$name:x` applies a modifier (write
+  `${name}:x`), and glob qualifiers such as `*(N)` are off. Quote globs and
+  URLs passed as arguments.
+- A command handed to me to paste runs in my interactive zsh: no `set -e`
+  and no `exit`, which close the terminal on the first failure; globs and
+  URLs quoted.
 - Python tools (prek, ruff, ty) run through `uvx` or `uv run`, never bare:
   the uv tool directory is not always on PATH.
 

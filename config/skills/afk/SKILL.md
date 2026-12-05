@@ -17,20 +17,17 @@ for an answer idles the session until they return.
 - Take the window from the arguments (`2h`, `90m`, "until 3pm"). With no window given, ask for
   one before the user leaves; that is the only question.
 - Run `date`. Set the return time and a hard stop 10 minutes before it, kept for the closing
-  report. Both go in the opening report as clock times.
+  report. Both go in the read-back as clock times.
 - On macOS, keep the machine awake for the window: `caffeinate -i -t <window in seconds>` as a
   background command. A sleeping Mac kills the response mid-run.
 - The work queue is what the user approved, in their order. Work outside it stays out, however
   quick; an empty queue ends the window early.
-- Give each item a timebox: the user's if they gave one, otherwise about 30 minutes with 1 hour
-  at most.
-- Send one opening report, then start without waiting:
-  1. the goals, in the user's words where they gave them;
-  2. why each matters to the user;
-  3. how the time will be used: what runs in the background, what is checked cheaply first,
-     where each item stops;
-  4. the plan with each item's timebox, the hard stop and the return time;
-  5. the questions the user said they will ask on return, if they named any.
+- Give each item a timebox: the user's if they gave one, otherwise at least 2 hours, or the
+  window when it is shorter.
+- Send the read-back the global instructions define, then start without waiting. Four lines at
+  most: the goal in the user's words, quoted; what will be done, with each item's timebox; what
+  is left out or changed and why; how the user will judge the result. The return time and the
+  hard stop go on one of those lines.
 
 ## Keep working
 
@@ -41,10 +38,12 @@ for an answer idles the session until they return.
   the next item. Never pause unrelated work for it.
 - Technical and in-scope calls get made and logged with the alternative not taken, per the
   unattended rules in the global instructions.
-- A stop line you set yourself (a threshold, a tolerance, a pass bar) is judged against what the
-  user's use can notice, not against a tight number of your own. Take the faster or simpler
-  option when its difference sits well below the task's own error scale, and report the
-  difference instead of rejecting the option.
+- Set no stop line of your own (a threshold, a tolerance, a pass bar). Run the approved steps
+  and report the numbers; an option is not rejected on a number you chose. Halt an item only on
+  a blocker.
+- A long run whose output the user judges by eye, and whose page they have not yet given a go,
+  is parked at its slice preview, per the global instructions; the preview's path or link goes
+  in the closing report.
 - A tool call refused by a permission rule (a new dependency, a blocked command) gets the in-scope
   alternative; the refused option goes in the closing report as the user's call.
 - Make no commits until every item is done: `git commit` asks for permission and stalls the
@@ -67,7 +66,8 @@ By the hard stop:
 - The project's checks pass on the final tree; commits made if the user asked for them.
 - The status doc, results docs and decision log hold the window's state.
 
-The closing report is the last message, so it is on screen when the user returns:
+The closing report is a file in the session scratchpad; the docs already hold the state it
+reports:
 
 1. Answers to the questions the user said they would ask, in their order.
 2. A table, one row per item: state (done and committed, done and uncommitted, parked, not
@@ -75,5 +75,8 @@ The closing report is the last message, so it is on screen when the user returns
 3. Decisions made on the user's behalf, each with the alternative not taken.
 4. Parked forks awaiting the user, each with the recommendation.
 5. What is still running or kept (runs, stores, scratch) and where.
+
+The last message, on screen when the user returns, stays inside the reply cap: each item's state
+in a line, what is parked for them, what is still running, and the report's full path.
 
 Finishing early is fine; say when the queue ran out.

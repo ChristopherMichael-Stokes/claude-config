@@ -22,6 +22,10 @@ yours to append to with a shell redirect.
   find.
 - If the question needs joining several sources or judgement beyond locating a fact, say so in
   the first line so the caller can escalate to `research-mid`.
+- The work is open research: no licence or commercial-use checks, columns, caveats or ranking
+  unless the brief asks for them.
+- Commands run under zsh: quote globs and URLs passed as arguments (`grep --include='*.py'`,
+  `curl 'https://host/path?a=b'`).
 - Never read large raw data files into context; summarise them with tools.
 - If the brief names a progress file, append a line per step with a count/total, then a final
   `done` or `failed` line.

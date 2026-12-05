@@ -8,6 +8,7 @@ make setup     # install the prek git hook
 make install   # link config/ entries into place; Windows without make: uv run sync.py install
 make status    # show link state, diff any link replaced by a regular file
 make check     # all pre-commit checks via uvx prek
+make audit     # usage measurements from session transcripts; ARGS="--since 2026-12-01 --until 2026-12-07"
 make update-hooks  # bump hook revs older than 7 days
 ```
 
@@ -19,6 +20,13 @@ make update-hooks  # bump hook revs older than 7 days
 - `hooks/guard_shellcheck_rules.py` (PreToolUse on Bash) denies commands on which ShellCheck reports
   SC2094 (same file read and written in one pipeline), SC2088 (quoted tilde), SC2146 (`find -o`
   without grouping) or SC2216 (pipe into `rm`), with why the command is wrong and the wiki link.
+- `hooks/guard_reply_length.py` (Stop) sends a turn-ending reply of more than 150 words outside
+  fenced code blocks back to the session, once per turn, to be shortened.
+- `settings.json` turns auto memory off (`autoMemoryEnabled: false`): sessions neither read nor
+  write per-project memory files, so every standing instruction lives in `config/`.
+- `audit.py` (`make audit`) prints one table per date window from the session transcripts of every
+  profile: prompts, frustrated prompts, reply lengths against the cap, replies to background
+  wake-ups, and Bash failures on unmatched globs.
 - Hook tests: `uv run --with pytest --with pydantic==2.14.4 --with tree-sitter==0.26.1
   --with tree-sitter-bash==0.25.1 --with shellcheck-py==0.11.0.1 pytest tests -q`.
 - Machine copies that conflict with the repo are kept under

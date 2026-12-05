@@ -10,7 +10,9 @@ description: >-
 # Tidy
 
 Produce one table of leftovers with a recommendation per row. Deleting, moving and rewriting
-happen only for the rows the user approves afterwards.
+happen only for the rows the user approves afterwards. A remark from the user while the inventory
+runs ("don't need X either") sets that row's recommendation; it is not a pick, and nothing is
+deleted before the table is delivered.
 
 ## Find the leftovers
 
@@ -46,8 +48,12 @@ Work out the status from the project's tracker, decision log and `git log`, not 
 
 ## Reply
 
-One table: path, what it is, size, status, recommendation, cost to regenerate. Largest first.
-Below it, the total size the delete rows would free. Nothing else.
+Write one table to a file in the session scratchpad: path, what it is, size, status,
+recommendation, cost to regenerate. Largest first.
+
+The reply stays inside the reply cap: the file's full path, the total size the delete rows would
+free, and each row that is not a keep as one line (path, size, recommendation), largest first.
+Nothing else.
 
 ## After the user picks
 

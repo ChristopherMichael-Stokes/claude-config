@@ -36,8 +36,21 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/guard_reply_length.py\"",
+            "timeout": 60,
+            "statusMessage": "Checking reply length"
+          }
+        ]
+      }
     ]
   },
+  "autoMemoryEnabled": false,
   "enableWorkflows": true,
   "feedbackDrafts": "notify",
   "modelSettings": {

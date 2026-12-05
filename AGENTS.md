@@ -27,6 +27,10 @@ machine runs under.
   decision logic:
   `printf '%s' '{"tool_name":"Bash","tool_input":{"command":"ls"}}' | config/hooks/<hook>.py`
   (empty output and exit 0 means allowed).
+- `guard_reply_length.py` is a Stop hook: it reads the reply that ends a turn, not a tool call, and
+  sends a reply over the word cap back to the session, yours included. Its pipe test is
+  `printf '%s' '{"stop_hook_active":false,"last_assistant_message":"ok"}' | config/hooks/guard_reply_length.py`
+  (empty output means the reply stands).
 - `config/settings.json` that fails to parse disables every setting in it, hooks and deny rules
   included. Run `make check` after editing it (it validates JSON and the settings schema).
 - Running sessions read `config/settings.json` at start and can write their stale copy back when a
@@ -48,6 +52,7 @@ those files, instead of spelling them out in a Bash command.
 | All checks (ruff, ty, typos, markdown, JSON schema) | `make check` |
 | Hook tests | `uv run --with pytest --with pydantic==2.14.4 --with tree-sitter==0.26.1 --with tree-sitter-bash==0.25.1 --with shellcheck-py==0.11.0.1 pytest tests -q` |
 | Link state on this machine | `make status` |
+| Usage measurements from session transcripts | `make audit ARGS="--since YYYY-MM-DD --until YYYY-MM-DD"` |
 
 `make check` runs prek on tracked files only; stage new files with `git add -N` first so they are
 checked.
