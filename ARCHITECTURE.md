@@ -2,9 +2,12 @@
 
 ## Distribution by symlink
 
-`sync.py` links each name in its `MANAGED_ENTRIES` from `config/` into the Claude config directory
-(`$CLAUDE_CONFIG_DIR`, else `~/.claude`). Claude Code then reads the repo files directly; there is
-no build or copy step, and a commit on one machine reaches another by pull plus `make install`.
+`sync.py` links each name in its `MANAGED_ENTRIES` from `config/` into every Claude config
+directory: `~/.claude`, plus each `~/.claude-*` directory holding a `.claude.json`. Claude Code
+writes that file into the directory named by `$CLAUDE_CONFIG_DIR` on first launch, so each account
+profile launched that way is found without being named here; a new profile is linked by running
+`make install` after its first launch. Claude Code then reads the repo files directly; there is no
+build or copy step, and a commit on one machine reaches another by pull plus `make install`.
 
 ```text
 repo config/CLAUDE.md      <-  ~/.claude/CLAUDE.md       global instructions, every session
@@ -16,8 +19,8 @@ repo config/hooks/         <-  ~/.claude/hooks/          hook scripts named in s
 ```
 
 `install` adopts an entry that exists only on the machine into the repo, and backs up a conflicting
-machine copy under `~/.claude-config-backup/<timestamp>/` before linking. `status` reports each
-entry's state and diffs a link that something replaced with a regular file.
+machine copy under `~/.claude-config-backup/<timestamp>/<config dir>/` before linking. `status`
+reports each entry's state and diffs a link that something replaced with a regular file.
 
 ## Instruction layers
 

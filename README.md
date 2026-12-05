@@ -1,6 +1,7 @@
 # claude-config
 
-Claude Code user config, symlinked into `~/.claude` (or `$CLAUDE_CONFIG_DIR`) on Linux, macOS and Windows.
+Claude Code user config, symlinked into `~/.claude` and every `~/.claude-*` profile directory
+Claude Code has created (one per `$CLAUDE_CONFIG_DIR` account) on Linux, macOS and Windows.
 
 ```sh
 make setup     # install the prek git hook
@@ -20,7 +21,9 @@ make update-hooks  # bump hook revs older than 7 days
   without grouping) or SC2216 (pipe into `rm`), with why the command is wrong and the wiki link.
 - Hook tests: `uv run --with pytest --with pydantic==2.14.4 --with tree-sitter==0.26.1
   --with tree-sitter-bash==0.25.1 --with shellcheck-py==0.11.0.1 pytest tests -q`.
-- Machine copies that conflict with the repo are kept under `~/.claude-config-backup/<timestamp>/`.
+- Machine copies that conflict with the repo are kept under
+  `~/.claude-config-backup/<timestamp>/<config dir>/`.
+- A new profile directory is linked by `make install` after its first launch.
 - Windows needs Developer Mode (or an elevated shell) to create symlinks.
 - Claude Code edits `settings.json` through the link, re-serialising it; expect key reordering in diffs.
 - Edits made to `config/settings.json` in the repo reached a running session only after a restart,

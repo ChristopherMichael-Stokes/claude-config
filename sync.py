@@ -3,14 +3,16 @@
 # requires-python = ">=3.12"
 # dependencies = []
 # ///
-"""Symlink the Claude Code config tracked in this repo into the Claude config directory.
+"""Symlink the Claude Code config tracked in this repo into every Claude config directory.
 
-The Claude config directory is '$CLAUDE_CONFIG_DIR' if set, else '~/.claude'.
-Each name in 'MANAGED_ENTRIES' lives in 'config/' and is linked into place:
+The Claude config directories are '~/.claude' plus each '~/.claude-*' directory that
+holds a '.claude.json', which Claude Code writes into the directory named by
+'$CLAUDE_CONFIG_DIR' on first launch; one such directory exists per account profile.
+Each name in 'MANAGED_ENTRIES' lives in 'config/' and is linked into each of them:
 
 - 'install' links every entry. An entry that exists only on this machine is moved
   into the repo first; a machine copy that conflicts with the repo copy is preserved
-  under '~/.claude-config-backup/<timestamp>/' before the link replaces it.
+  under '~/.claude-config-backup/<timestamp>/<config dir>/' before the link replaces it.
 - 'status' reports each entry's state, diffs files whose link was replaced by a
   regular file, and exits non-zero when anything needs 'install'.
 
@@ -20,7 +22,6 @@ Usage: ./sync.py {install,status}  (Windows: uv run sync.py {install,status})
 import argparse
 import difflib
 import enum
-import os
 import shutil
 import sys
 from dataclasses import dataclass
@@ -29,6 +30,9 @@ from pathlib import Path
 
 REPO_CONFIG_DIR = Path(__file__).resolve().parent / "config"
 BACKUP_ROOT = Path.home() / ".claude-config-backup"
+DEFAULT_CONFIG_DIR = Path.home() / ".claude"
+PROFILE_CONFIG_DIR_GLOB = ".claude-*"
+PROFILE_CONFIG_MARKER = ".claude.json"
 MANAGED_ENTRIES = (
     "CLAUDE.md",
     "settings.json",
@@ -74,16 +78,19 @@ class Entry:
     machine_path: Path
 
 
-def claude_config_dir() -> Path:
-    """Return the directory Claude Code reads user config from."""
-    override = os.environ.get("CLAUDE_CONFIG_DIR")
-    return Path(override).expanduser() if override else Path.home() / ".claude"
+def claude_config_dirs() -> list[Path]:
+    """Return '~/.claude' and every profile config directory Claude Code has created."""
+    profile_dirs = sorted(
+        path
+        for path in Path.home().glob(PROFILE_CONFIG_DIR_GLOB)
+        if path.is_dir() and (path / PROFILE_CONFIG_MARKER).is_file()
+    )
+    return [DEFAULT_CONFIG_DIR, *profile_dirs]
 
 
-def managed_entries() -> list[Entry]:
-    """Return every entry in 'MANAGED_ENTRIES', located for this machine."""
-    machine_dir = claude_config_dir()
-    return [Entry(name, REPO_CONFIG_DIR / name, machine_dir / name) for name in MANAGED_ENTRIES]
+def managed_entries(config_dir: Path) -> list[Entry]:
+    """Return every entry in 'MANAGED_ENTRIES', located in 'config_dir'."""
+    return [Entry(name, REPO_CONFIG_DIR / name, config_dir / name) for name in MANAGED_ENTRIES]
 
 
 def classify(entry: Entry) -> State:
@@ -124,11 +131,10 @@ def link_into_place(entry: Entry) -> None:
     temporary_link.replace(entry.machine_path)
 
 
-def install(entries: list[Entry]) -> None:
-    """Link every entry that needs it, adopting or backing up what is in the way."""
-    backup_dir = BACKUP_ROOT / datetime.now(UTC).astimezone().strftime("%Y%m%d-%H%M%S")
-    claude_config_dir().mkdir(parents=True, exist_ok=True)
-    for entry in entries:
+def install(config_dir: Path, backup_dir: Path) -> None:
+    """Link every entry in 'config_dir' that needs it, adopting or backing up what is in the way."""
+    config_dir.mkdir(parents=True, exist_ok=True)
+    for entry in managed_entries(config_dir):
         state = classify(entry)
         if state not in NEEDS_INSTALL:
             continue
@@ -150,18 +156,17 @@ def file_diff(repo_path: Path, machine_path: Path) -> str:
     return "".join(diff)
 
 
-def status(entries: list[Entry]) -> int:
-    """Print each entry's state; return 1 if any entry needs 'install', else 0."""
+def status(config_dir: Path) -> bool:
+    """Print the state of each entry in 'config_dir'; return whether any needs 'install'."""
+    print(f"{config_dir}:")
     needs_install = False
-    for entry in entries:
+    for entry in managed_entries(config_dir):
         state = classify(entry)
         needs_install |= state in NEEDS_INSTALL
-        print(f"{entry.name:<18} {state.value}")
+        print(f"  {entry.name:<18} {state.value}")
         if state is State.REPLACED and entry.machine_path.is_file() and entry.repo_path.is_file():
             print(file_diff(entry.repo_path, entry.machine_path) or "  (contents identical)")
-    if needs_install:
-        print(REPLACED_HINT)
-    return 1 if needs_install else 0
+    return needs_install
 
 
 def main() -> int:
@@ -171,11 +176,17 @@ def main() -> int:
     )
     parser.add_argument("command", choices=("install", "status"))
     arguments = parser.parse_args()
-    entries = managed_entries()
+    config_dirs = claude_config_dirs()
     if arguments.command == "install":
-        install(entries)
+        backup_root = BACKUP_ROOT / datetime.now(UTC).astimezone().strftime("%Y%m%d-%H%M%S")
+        for config_dir in config_dirs:
+            install(config_dir, backup_root / config_dir.name)
         return 0
-    return status(entries)
+    needs_install = [status(config_dir) for config_dir in config_dirs]
+    if any(needs_install):
+        print(REPLACED_HINT)
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
