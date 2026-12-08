@@ -99,10 +99,10 @@ MAIN_ENTRIES = [
     user("<command-name>/model</command-name> sonnet"),
     user("<local-command-stdout>garbage</local-command-stdout>"),
     user(PASTED_PROMPT),
-    assistant(text(words(151))),
+    assistant(text(words(501))),
     turn_end(),
     user("<task-notification>finished</task-notification>", origin="task-notification"),
-    assistant(text(words(150))),
+    assistant(text(words(500))),
     turn_end(),
     user([{"type": "text", "text": "go on"}]),
     assistant(text("about to run")),
@@ -178,15 +178,15 @@ def test_report_over_the_window(config_dir: Path) -> None:
     # "garbage" outside the pasted block; the profanity inside it does not count
     assert table["frustrated prompts"] == "1 (20.0%)"
     assert table["status requests"] == "1"
-    # replies of 5, 5, 4, 151 and 150 words; the reply before the Bash tool_use is cleared
+    # replies of 5, 5, 4, 501 and 500 words; the reply before the Bash tool_use is cleared
     assert table["turn-ending replies"] == "5"
     assert table["wake-up replies"] == "1 (20.0%)"
-    # human replies 4, 5, 5, 151: median (5 + 5) / 2
+    # human replies 4, 5, 5, 501: median (5 + 5) / 2
     assert table["replies to human prompts, median words"] == "5"
-    # only 151 exceeds the 150-word cap: 1 of 5 replies, 151 of 5 + 5 + 4 + 151 + 150 = 315 words
-    assert table["replies over 150 words"] == "1 (20.0% of replies, 47.9% of reply words)"
-    # 315 words at 240 words per minute = 1.3125 minutes
-    assert table["heaviest day"] == f"{DAY}, 315 words, 1.3 min"
+    # only 501 exceeds the 500-word cap: 1 of 5 replies, 501 of 5 + 5 + 4 + 501 + 500 = 1015 words
+    assert table["replies over 500 words"] == "1 (20.0% of replies, 49.4% of reply words)"
+    # 1015 words at 240 words per minute = 4.229 minutes
+    assert table["heaviest day"] == f"{DAY}, 1015 words, 4.2 min"
     assert table["Bash calls"] == "2"
     assert table["unmatched-glob failures (main, subagent)"] == "1, 1"
 

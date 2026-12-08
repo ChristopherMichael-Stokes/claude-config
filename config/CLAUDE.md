@@ -94,8 +94,10 @@ included.
   buried.
 - Minimal correct answer first; expand on request or when needed for
   safety/correctness. My daily budget for technical reading is limited:
-  every reply is at most 150 words outside fenced blocks, and a hook sends a
-  longer one back. Longer material goes to a file or an artifact page; the
+  every reply is at most 180 words outside fenced blocks, and a hook sends
+  back one over 500; a reply that needs more than 180 opens with a line
+  saying why.
+  Longer material goes to a file or an artifact page; the
   reply gives the result and the path. A fenced block holds only what I will
   copy (a command, a prompt). Status updates are at most five lines with at
   most one question, never an essay or a menu of options. No paragraph per

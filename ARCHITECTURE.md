@@ -42,9 +42,10 @@ reports each entry's state and diffs a link that something replaced with a regul
 
 `config/settings.json` registers `guard_reply_length.py` as a Stop hook, which Claude Code runs
 when the top-level session is about to end its turn, with the reply text as JSON on stdin. A reply
-of more than 150 words outside fenced code blocks is answered with a `block` decision whose reason
-goes back to the session, which then writes a shorter reply. The payload's `stop_hook_active` flag
-is true on that second attempt, and the hook then lets the reply through whatever its length.
+of more than 500 words outside fenced code blocks is answered with a `block` decision whose reason
+goes back to the session, which then writes a shorter reply or resends the long one opened by a
+line saying why it needs that length. The payload's `stop_hook_active` flag is true on that second
+attempt, and the hook then lets the reply through whatever its length.
 Subagent replies do not pass through Stop hooks.
 
 ## Usage audit

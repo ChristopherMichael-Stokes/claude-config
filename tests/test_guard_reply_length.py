@@ -26,8 +26,8 @@ def load_hook() -> ModuleType:
 
 hook = load_hook()
 
-CAP = 150
-LONG_WORDS = 400
+CAP = 500
+LONG_WORDS = 1000
 
 
 def words(count: int) -> str:
@@ -40,7 +40,7 @@ def review(reply: str | None, *, stop_hook_active: bool = False) -> str | None:
     return hook.review_reply(payload)
 
 
-def test_cap_is_one_hundred_fifty_words() -> None:
+def test_cap_is_five_hundred_words() -> None:
     assert hook.REPLY_WORD_CAP == CAP
 
 

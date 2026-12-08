@@ -20,8 +20,9 @@ make update-hooks  # bump hook revs older than 7 days
 - `hooks/guard_shellcheck_rules.py` (PreToolUse on Bash) denies commands on which ShellCheck reports
   SC2094 (same file read and written in one pipeline), SC2088 (quoted tilde), SC2146 (`find -o`
   without grouping) or SC2216 (pipe into `rm`), with why the command is wrong and the wiki link.
-- `hooks/guard_reply_length.py` (Stop) sends a turn-ending reply of more than 150 words outside
-  fenced code blocks back to the session, once per turn, to be shortened.
+- `hooks/guard_reply_length.py` (Stop) sends a turn-ending reply of more than 500 words outside
+  fenced code blocks back to the session, once per turn, to be shortened or resent with a first
+  line saying why it needs its length.
 - `settings.json` turns auto memory off (`autoMemoryEnabled: false`): sessions neither read nor
   write per-project memory files, so every standing instruction lives in `config/`.
 - `audit.py` (`make audit`) prints one table per date window from the session transcripts of every

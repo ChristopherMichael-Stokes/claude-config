@@ -63,7 +63,7 @@ STATUS_REQUEST = re.compile(
 # a fence line opens a block that the next line starting with the same fence closes
 FENCED_BLOCK = re.compile(r"^(```|~~~).*?^\1[^\n]*$", re.MULTILINE | re.DOTALL)
 # cap enforced by config/hooks/guard_reply_length.py, which counts words the same way
-REPLY_WORD_CAP = 150
+REPLY_WORD_CAP = 500
 # nominal silent-reading rate, used only to turn words into minutes
 READING_WORDS_PER_MINUTE = 240
 BASH_TOOL = "Bash"

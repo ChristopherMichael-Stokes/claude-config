@@ -13,7 +13,9 @@ block opens with a line starting with three backticks or three tildes and closes
 starting with the same fence; a fence that never closes is not a block and its text counts.
 
 The hook reads the Stop JSON payload on stdin. A reply over the cap is sent back as a JSON document
-on stdout whose reason says why it is wrong; a reply within the cap prints nothing. A reply is sent
+on stdout whose reason says why it is wrong and asks for a reply within the cap, or for the long
+reply again opened by a line saying why it needs its length; a reply within the cap prints nothing.
+A reply is sent
 back at most once per turn: when the payload says a Stop hook already continued the turn, the reply
 is allowed whatever its length. Invalid stdin raises.
 """
@@ -24,16 +26,16 @@ import sys
 
 from pydantic import BaseModel, ConfigDict
 
-# The user's figure. audit.py over their sessions up to 5 Dec 2026: replies over 150 words were 33%
-# of turn-ending replies and carried 78% of the reply words.
-REPLY_WORD_CAP = 150
+# The user's figure.
+REPLY_WORD_CAP = 500
 
 FENCED_BLOCK = re.compile(r"^(```|~~~)[^\n]*\n(?:.*\n)*?\1[^\n]*$", re.MULTILINE)
 BLOCK_DECISION = "block"
 BLOCK_REASON_TEMPLATE = (
     "Blocked: this reply has {count} words outside fenced blocks; the cap is {cap}. "
     "The user's reading time is limited. Send the reply again within the cap, answer first; "
-    "material that does not fit goes in a file or page that the reply points to."
+    "material that does not fit goes in a file or page that the reply points to. "
+    "If the reply needs its length, send it again with a first line saying why."
 )
 
 
