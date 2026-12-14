@@ -50,7 +50,7 @@ those files, instead of spelling them out in a Bash command.
 | Task | Command |
 |---|---|
 | All checks (ruff, ty, typos, markdown, JSON schema) | `make check` |
-| Hook tests | `uv run --with pytest --with pydantic==2.14.4 --with tree-sitter==0.26.1 --with tree-sitter-bash==0.25.1 --with shellcheck-py==0.11.0.1 pytest tests -q` |
+| Hook tests | `make test` |
 | Link state on this machine | `make status` |
 | Usage measurements from session transcripts | `make audit ARGS="--since YYYY-MM-DD --until YYYY-MM-DD"` |
 
@@ -61,6 +61,6 @@ checked.
 
 - Hook scripts are self-contained `uv run --script` files with PEP 723 dependencies pinned with
   `==`. ty does not read PEP 723 blocks, so every hook dependency pin is repeated on the ty entry in
-  `prek.toml` and in the hook test command; change all of them together.
+  `prek.toml` and in the `test` target of the `Makefile`; change all of them together.
 - A hook's deny message explains why the command is wrong and leaves the fix to the agent.
 - Code and docs describe the system as it is: no history, no references to sessions or agents.
