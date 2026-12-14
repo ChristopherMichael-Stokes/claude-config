@@ -116,7 +116,7 @@ def test_null_message_is_allowed() -> None:
 def run_hook(stdin: str) -> subprocess.CompletedProcess[str]:
     """Run the hook script with 'stdin' as its standard input."""
     return subprocess.run(  # noqa: S603
-        [str(HOOK_PATH)],
+        ["uv", "run", "--script", str(HOOK_PATH)],  # noqa: S607  # uv on PATH, as the shebang assumes
         input=stdin,
         capture_output=True,
         text=True,

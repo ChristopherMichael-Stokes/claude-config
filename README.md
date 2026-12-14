@@ -12,6 +12,8 @@ make audit     # usage measurements from session transcripts; ARGS="--since 2026
 make update-hooks  # bump hook revs older than 7 days
 ```
 
+- Windows needs Developer Mode (or an elevated shell) for the symlinks, Git Bash for the hooks'
+  shebang lines, and `setx PYTHONUTF8 1` so the mbake check can print non-ASCII output.
 - Managed entries: `CLAUDE.md`, `settings.json`, `keybindings.json`, `agents/`, `commands/`,
   `hooks/`, `rules/`, `skills/`.
 - `hooks/guard_rm_variable_path.py` (PreToolUse on Bash) denies `rm` arguments such as `"$DIR"/*` or

@@ -164,7 +164,7 @@ def test_deny_reason_names_argument_and_collapse_without_a_rewrite(root: Path) -
 def run_hook(payload: Mapping[str, object]) -> subprocess.CompletedProcess[str]:
     """Run the hook script with 'payload' as JSON on stdin."""
     return subprocess.run(  # noqa: S603
-        [str(HOOK_PATH)],
+        ["uv", "run", "--script", str(HOOK_PATH)],  # noqa: S607  # uv on PATH, as the shebang assumes
         input=json.dumps(payload),
         capture_output=True,
         text=True,

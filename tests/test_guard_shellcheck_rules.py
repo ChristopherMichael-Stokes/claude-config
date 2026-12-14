@@ -98,7 +98,7 @@ def test_every_guarded_code_has_a_hazard() -> None:
 def run_hook(payload: Mapping[str, object]) -> subprocess.CompletedProcess[str]:
     """Run the hook script with 'payload' as JSON on stdin."""
     return subprocess.run(  # noqa: S603
-        [str(HOOK_PATH)],
+        ["uv", "run", "--script", str(HOOK_PATH)],  # noqa: S607  # uv on PATH, as the shebang assumes
         input=json.dumps(payload),
         capture_output=True,
         text=True,

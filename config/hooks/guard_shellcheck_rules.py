@@ -122,8 +122,9 @@ def shellcheck_binary() -> Path:
     interpreter's own scripts directory can point elsewhere (for example under 'uv run --with').
     """
     distribution = metadata.distribution(SHELLCHECK_DISTRIBUTION)
-    record = next(file for file in distribution.files or [] if file.name == SHELLCHECK_EXECUTABLE)
-    return Path(str(distribution.locate_file(record))).resolve()
+    # Windows wheels record 'shellcheck.exe' with backslash separators, which PackagePath keeps
+    installed = (Path(str(distribution.locate_file(file))) for file in distribution.files or [])
+    return next(path for path in installed if path.stem == SHELLCHECK_EXECUTABLE).resolve()
 
 
 def run_shellcheck(command: str) -> ShellCheckReport:
