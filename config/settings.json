@@ -16,7 +16,7 @@
       "Bash(git commit *)"
     ]
   },
-  "model": "fable",
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
@@ -50,7 +50,6 @@
       }
     ]
   },
-  "autoMemoryEnabled": false,
   "enableWorkflows": true,
   "feedbackDrafts": "notify",
   "modelSettings": {
@@ -58,7 +57,7 @@
       "effortLevel": "medium"
     },
     "claude-fable-5-2": {
-      "effortLevel": "xhigh"
+      "effortLevel": "medium"
     }
   },
   "pluginConfigs": {
@@ -68,6 +67,7 @@
       }
     }
   },
+  "autoMemoryEnabled": false,
   "theme": "auto",
   "preferredNotifChannel": "auto",
   "inputNeededNotifEnabled": true,
