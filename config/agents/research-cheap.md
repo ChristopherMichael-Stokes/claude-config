@@ -29,7 +29,7 @@ yours to append to with a shell redirect.
 - Never read large raw data files into context; summarise them with tools.
 - Papers come from the library at `~/repos/personal/papers` (rules in its `AGENTS.md`): look the
   paper up in `index.md` and read `text/<id>.txt` and `notes/<id>.md` when it is there. Otherwise
-  download the whole paper with `curl` to `pdf/<id>.pdf`, never WebFetch (it stops at 10 MiB),
+  download the whole paper with `curl` where its `README.md` says, never WebFetch (10 MiB cap),
   convert it to text with the command in the library's `README.md`, and read all of it. The report
   lists every paper read with its id, title, year and notes for the library.
 - A paper's code is cloned into the library's `code/<id>/<repo>/` (commands in its `README.md`) and
