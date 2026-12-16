@@ -31,7 +31,8 @@ make update-hooks  # bump pre-commit hook versions older than 7 days
 - `guard_rm_variable_path.py` denies `rm` arguments like `"$DIR"/*` that would reach a path from `/`
   if the variable were empty.
 - `guard_shellcheck_rules.py` denies commands with ShellCheck SC2094 (read and write the same file
-  in one pipeline), SC2088 (quoted tilde), SC2146 (ungrouped `find -o`) or SC2216 (pipe into `rm`).
+  in one pipeline), SC2088 (quoted tilde, except in a `grep`/`rg` argument), SC2146 (ungrouped
+  `find -o`) or SC2216 (pipe into `rm`).
 - `guard_reply_length.py` sends a reply over 500 words (outside code blocks) back once to be
   shortened.
 

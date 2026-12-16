@@ -48,6 +48,7 @@ def codes(command: str) -> list[int]:
         ('echo "~/foo"', 2088),
         ('mkdir "~/foo"', 2088),
         ('rm -rf "~/foo"', 2088),
+        ("grep -n x a; cp '~/a' b", 2088),
         ("find / -name x -o -name y -delete", 2146),
         (r"find . -name a -o -name b -exec rm {} \;", 2146),
         ("find . -name x | rm", 2216),
@@ -72,6 +73,9 @@ def test_denied_commands_report_their_code(command: str, code: int) -> None:
         "rm *",
         "cd dir; ls",
         "echo $(date)",
+        "grep -n '~/' notes.md",
+        'grep -nF -e "~/" notes.md',
+        "cd /x && rg '~/' . | wc -l",
     ],
 )
 def test_allowed_commands_report_nothing(command: str) -> None:

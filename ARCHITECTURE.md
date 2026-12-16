@@ -65,7 +65,7 @@ tool call as JSON on stdin; a hook prints a `deny` decision with a reason, or no
 | Hook | Detects | Mechanism |
 |---|---|---|
 | `guard_rm_variable_path.py` | `rm` arguments starting with an unguarded `$VAR/` whose tail is a glob or expansion, or collapses to an existing path from `/` | tree-sitter-bash parse of the command |
-| `guard_shellcheck_rules.py` | ShellCheck SC2094, SC2088, SC2146, SC2216 | ShellCheck binary from `shellcheck-py`, JSON output |
+| `guard_shellcheck_rules.py` | ShellCheck SC2094, SC2088 (not in a `grep`/`rg` argument), SC2146, SC2216 | ShellCheck binary from `shellcheck-py`, JSON output; tree-sitter-bash to find the command around a finding |
 
 Each script runs as `uv run --script` with pinned dependencies, so the first call on a machine
 downloads them. A hook that fails (no network, crash) is reported by Claude Code and the command

@@ -4,6 +4,8 @@
 # dependencies = [
 #   "pydantic==2.14.4",
 #   "shellcheck-py==0.11.0.1",
+#   "tree-sitter==0.26.1",
+#   "tree-sitter-bash==0.25.1",
 # ]
 # ///
 """Claude Code PreToolUse hook: deny Bash commands that trip a guarded ShellCheck rule.
@@ -11,7 +13,8 @@
 ShellCheck runs on the command as a bash script. The command is denied when it reports any of
 SC2094 (read and write of the same file in one pipeline), SC2088 (tilde in quotes), SC2146
 (find '-o' without grouping) or SC2216 (pipe into 'rm'). Every other ShellCheck code is ignored,
-whatever its severity.
+whatever its severity. SC2088 is not reported in an argument of a search command such as 'grep',
+where a quoted tilde is a literal pattern.
 
 The hook reads the PreToolUse JSON payload on stdin. A denial is a JSON document on stdout
 whose reason names each finding and why it is wrong; an allowed command prints nothing. A ShellCheck
@@ -25,7 +28,9 @@ from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
 
+import tree_sitter_bash
 from pydantic import BaseModel, ConfigDict, Field
+from tree_sitter import Language, Node, Parser
 
 BASH_TOOL_NAME = "Bash"
 HOOK_EVENT_NAME = "PreToolUse"
@@ -34,6 +39,9 @@ SHELLCHECK_EXECUTABLE = "shellcheck"
 SHELLCHECK_EXIT_WITH_FINDINGS = 1
 WIKI_URL_PREFIX = "https://www.shellcheck.net/wiki/SC"
 CODE_PREFIX = "SC"
+BASH_PARSER = Parser(Language(tree_sitter_bash.language()))
+TILDE_IN_QUOTES_CODE = 2088
+SEARCH_PATTERN_COMMANDS = frozenset({"grep", "egrep", "fgrep", "rg"})
 
 HAZARD_BY_CODE = {
     2094: (
@@ -158,12 +166,31 @@ def snippet_of(command: str, comment: ShellCheckComment) -> str:
     return command[start:end]
 
 
+def enclosing_command_name(command: str, offset: int) -> str | None:
+    """Return the name of the simple command around character 'offset' of 'command', if any."""
+    byte_offset = len(command[:offset].encode())
+    tree = BASH_PARSER.parse(command.encode())
+    node: Node | None = tree.root_node.descendant_for_byte_range(byte_offset, byte_offset)
+    while node is not None and node.type != "command":
+        node = node.parent
+    name = node.child_by_field_name("name") if node is not None else None
+    return name.text.decode() if name is not None and name.text is not None else None
+
+
+def is_search_pattern(command: str, comment: ShellCheckComment) -> bool:
+    """Whether 'comment' is a quoted tilde in an argument of a search command."""
+    if comment.code != TILDE_IN_QUOTES_CODE:
+        return False
+    offset = offset_of(command.split("\n"), comment.line, comment.column)
+    return enclosing_command_name(command, offset) in SEARCH_PATTERN_COMMANDS
+
+
 def find_findings(command: str) -> list[Finding]:
     """Return the findings of the guarded ShellCheck codes for the shell 'command'."""
     return [
         Finding(comment.code, snippet_of(command, comment))
         for comment in run_shellcheck(command).comments
-        if comment.code in HAZARD_BY_CODE
+        if comment.code in HAZARD_BY_CODE and not is_search_pattern(command, comment)
     ]
 
 
