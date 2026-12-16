@@ -64,3 +64,5 @@ checked.
   `prek.toml` and in the `test` target of the `Makefile`; change all of them together.
 - A hook's deny message explains why the command is wrong and leaves the fix to the agent.
 - Code and docs describe the system as it is: no history, no references to sessions or agents.
+- Everything under `config/` is global: it never names a project, a machine (hostnames, SSH
+  aliases) or a tool only one project uses. Such facts go in that project's own instructions.

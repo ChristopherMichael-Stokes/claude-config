@@ -30,6 +30,9 @@ plausible.
   processes, scratch work the next stage depends on, decisions the user left open.
 - What the user set on the work: boundaries it must not cross, timeboxes, whether commits are
   wanted.
+- Every request the user made for the next stage, in their words: items, datasets, methods to
+  try. Each one is in the plan or tracker the prompt points at before the prompt is written.
+- Free disk space where the next stage writes (`df -h <path>`), when it writes large outputs.
 
 ## 2. Persist before handing off
 
@@ -76,6 +79,9 @@ Read: <instruction file>; <plan or tracker> (<sections>); <status doc>;
   finished>; <what to do with them>; commit with <unit>.
 [if runs or scratch matter] Keep <runs, stores, scratch>; <run> is the baseline for <unit>;
   check it with `<command>`, stop it with `<command>`.
+[if large outputs] <free space> free on <path>; check `df -h <path>` before each large write.
+[if the work runs unattended] Run the units as an afk window until <end time>: never end a turn
+  waiting on the owner.
 Timebox: <the user's figure, otherwise at least 2 hours> a unit.
 [if the user asked for commits] Commit nothing until every unit is done, then make one commit
   per unit: `git commit` asks for permission and would stall unattended work.

@@ -29,7 +29,8 @@ included.
   uncommitted changes, without asking: no `rm`, `rmdir`, `find -delete`,
   `git clean`. Tracked files with no uncommitted changes are fair game — git
   can restore them. A file you created in this session is yours to remove.
-  Scratch goes in the session scratchpad or `mktemp -d`.
+  Scratch goes in the session scratchpad or `mktemp -d`. Every delete names
+  its targets as literal paths: no variable, glob or loop in an `rm`.
 - Never guess a path, a CLI's arguments, or an API. Grep the source, run
   `--help`, have a research subagent validate the spec and report it, or
   ask.
@@ -45,7 +46,17 @@ included.
   summarize them.
 - Running long-lived processes (servers, watchers, background jobs, long
   builds or tests) is fine and expected, but announce each one: what it is,
-  how long it should take, how to see its output, how to stop it.
+  how long it should take, how to see its output, how to stop it. Stop
+  each one (sims, containers, servers, watchers) as soon as the work that
+  needed it is done, and undo any state its start applied; only a run still
+  producing a result I'm waiting for stays up. A subagent stops every
+  background shell and job it started before it returns.
+- Know what a job is before launching it: one built to take the whole
+  machine and maximise its use of resources (a parallel build, a run sized
+  to every core or all memory) runs with nothing heavy beside it; a
+  constrained job runs within stated limits (threads, memory, disk), and the
+  jobs running together fit the machine (`nproc`, `free`, `df`). Check where
+  large outputs land: a scratch directory on a RAM-backed tmpfs takes memory.
 - No meta-commentary, anywhere I will read it: chat replies, status
   updates, docs, READMEs, comments, docstrings, commit messages, todo lists,
   agent briefs. Every sentence states content about the subject: a fact, a
@@ -120,7 +131,7 @@ included.
 - A term or abbreviation I haven't used myself is defined in a clause the
   first time it appears in a reply. A number is given with its unit and
   what it measures. Names coined during the work
-  (stage names, variant letters, shorthand for a method) are internal
+  (stage names, variant letters, numbered experiment arms, shorthand for a method) are internal
   labels: say what the thing is instead.
 - Bullets over prose for status and results; small tables for enumerable
   facts, measurements, and designs.
@@ -208,8 +219,9 @@ included.
   the process, not the log: record the process id at launch, and arm a
   Monitor that checks the log and that the process is alive. It raises only
   a `failed` line, a process that died without a final line (crashed), a log
-  gone quiet under a live process (slow or hung), and `done`; progress stays
-  in the log. A wake-up that changes nothing for me adds no message to the
+  gone quiet under a live process (slow or hung), a finished stage, and
+  `done`. A finished stage gets one line to me: the stage, count/total and
+  time left. A wake-up that changes nothing for me adds no message to the
   chat. Inspect a quiet job, then stop it or fix it. Stop a job by its
   recorded process id, never by pattern: `pkill -f` also matches the shell
   that runs it. A job that overruns its
@@ -310,6 +322,12 @@ included.
   source. If none exists, say so plainly; I decide whether something new is
   warranted.
 - "Prior art" means external literature, never the current repo.
+- Papers and their code live in the library at `~/repos/personal/papers`
+  (rules in its `AGENTS.md`): look one up there before downloading it,
+  download the whole paper with `curl`, never WebFetch, and read a method
+  from its code as well as its paper. After a research report, the main
+  thread adds each paper it read to the library's index and notes, with my
+  comments quoted when I give them.
 - For physical quantities, prefer measured over modeled. Adding a tunable is
   called out.
 - My work is open research. No licence or commercial-use checks, columns,
@@ -459,6 +477,17 @@ included.
   URLs quoted.
 - Python tools (prek, ruff, ty) run through `uvx` or `uv run`, never bare:
   the uv tool directory is not always on PATH.
+- Project code and its libraries run in the project's environment
+  (`uv run python`, the project's venv or container), never bare `python3`.
+- Wait for a background job with Monitor (an until-loop on its log or
+  process), never `sleep N` followed by reading the log: Claude Code blocks
+  that form.
+- Files are created and changed with the Write and Edit tools, never a
+  heredoc or `python3 -` script that writes them: Claude Code's safety checks
+  read the file's content as a command and block it.
+- An agent isolated in a git worktree works only on paths inside it; a brief
+  for such an agent gives paths relative to the repository root, never the
+  main checkout's absolute path.
 
 ## Dependencies
 
@@ -501,3 +530,16 @@ included.
   one complete logical change that builds and passes on its own.
 - Conventional Commits format (`feat: add map boilerplate`,
   `fix(parser): …`).
+- Unstage with `git reset -q -- <path>`: every `git restore` is denied,
+  including `--staged`.
+- "Commit" means commit now, in this session: stage by explicit path only
+  the files the work changed (never `git add -A` or `.`, never someone
+  else's changes unless I name them), one commit per
+  logical change, and the project's pre-commit hook as the only check. A
+  hook that reformats files: stage them again and recommit. A hook that
+  fails: fix the cause and recommit; `--no-verify` only on my say. The
+  reply is one line per commit: short hash and subject.
+- A project's `AGENTS.md` "Committing" section (branch, scopes, what is
+  never staged) overrides these defaults. Whether submodule pointers are
+  committed is set there; where it says nothing, ask me. A commit choice I settle for a
+  project goes into that section in the same turn.

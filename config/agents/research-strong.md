@@ -33,6 +33,16 @@ yours to append to with a shell redirect.
 - Commands run under zsh: quote globs and URLs passed as arguments (`grep --include='*.py'`,
   `curl 'https://host/path?a=b'`).
 - Never read large raw data files into context; summarise them with tools.
+- Papers come from the library at `~/repos/personal/papers` (rules in its `AGENTS.md`): look the
+  paper up in `index.md` and read `text/<id>.txt` and `notes/<id>.md` when it is there. Otherwise
+  download the whole paper with `curl` to `pdf/<id>.pdf`, never WebFetch (it stops at 10 MiB),
+  convert it to text with the command in the library's `README.md`, and read all of it. The report
+  lists every paper read with its id, title, year and notes for the library.
+- A paper's code is cloned into the library's `code/<id>/<repo>/` (commands in its `README.md`) and
+  read alongside the paper: report where the code departs from the paper and the implementation
+  details the paper leaves out, with file paths and line numbers at the commit you read.
+- Wait for a background job with Monitor, never `sleep N` followed by reading its log, and stop
+  every background shell you started before returning.
 - If the brief names a progress file, append a line per step with a count/total, then a final
   `done` or `failed` line.
 - Keep the report scannable: bullets and small tables, no preamble.
