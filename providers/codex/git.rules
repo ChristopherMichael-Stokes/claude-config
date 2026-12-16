@@ -1,0 +1,6 @@
+prefix_rule(pattern=["git", ["push", "clean", "restore", "rebase"]], decision="forbidden")
+prefix_rule(pattern=["git", "reset", "--hard"], decision="forbidden")
+prefix_rule(pattern=["git", "stash", "drop"], decision="forbidden")
+prefix_rule(pattern=["git", "checkout", ["--", "."]], decision="forbidden")
+prefix_rule(pattern=["git", "branch", "-D"], decision="forbidden")
+prefix_rule(pattern=["git", "commit"], decision="prompt")

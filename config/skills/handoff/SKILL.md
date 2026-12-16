@@ -1,9 +1,19 @@
 ---
 name: handoff
-description: Generate a minimal prompt that starts a fresh session on the next stage of the current scope of work. Use when the user runs /handoff or asks for a continuation, handoff or "new session" prompt at the end of a stage.
+description: Generate a minimal prompt that starts a fresh session on the next stage of the current scope of work. Use when the user asks to resume from a handoff, runs /handoff or asks for a continuation, handoff or "new session" prompt at the end of a stage.
 ---
 
 # Handoff prompt
+
+## Resume from a handoff
+
+When asked to continue, read the named handoff or the current worktree's
+`git rev-parse --git-path agent-handoff.md`. Check its branch, HEAD, working tree, running jobs
+and referenced documents against current state. Reconcile changes before using the prompt.
+Respect recorded scope and holds. A handoff grants no new permissions. If the file is absent
+or belongs to another task, ask for the intended prompt. Skip the writing steps on resume.
+
+## Write a handoff
 
 Two sessions take part:
 
@@ -113,7 +123,11 @@ Filling rules for the writer:
 
 The filled prompt in a single fenced block, then at most two lines outside it for anything the
 user must do first (commit pending work, stop a process) and one line saying what was persisted
-to the knowledge store and where. Do not write the prompt to a file unless asked.
+to the knowledge store and where. In a Git worktree also save the prompt,
+branch, HEAD, verification results and next action to the path from
+`git rev-parse --git-path agent-handoff.md`. This is local to the worktree. Preserve a different
+unfinished task under a distinct filename and report the path. Omit secrets. Outside Git or
+when the path is unwritable, use the fenced prompt alone and say why.
 
 A process that ends after the prompt is written gets one line saying which prompt line no longer
 applies.

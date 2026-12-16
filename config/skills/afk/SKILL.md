@@ -31,7 +31,7 @@ for an answer idles the session until they return.
 
 ## Keep working
 
-- End a turn only while a background job, subagent or Monitor will wake the session. With
+- End a turn only while a background job, subagent or monitor will wake the session. With
   nothing armed, start the next item instead.
 - A fork that is the user's call parks only the item it belongs to. Write the question with a
   recommendation into the project's decision log, leave that item's work uncommitted, and move to
@@ -48,7 +48,7 @@ for an answer idles the session until they return.
   alternative; the refused option goes in the closing report as the user's call.
 - Make no commits until every item is done: `git commit` asks for permission and stalls the
   session. Commit at the end, one commit per item, only when the user asked for commits.
-- Keep the machine busy. Long runs go to the background with a log and a Monitor; docs,
+- Keep the machine busy. Long runs go to the background with a log and a monitor. Docs,
   comparison scripts, review of agent diffs and the next item's preparation happen while they
   run. Two jobs whose timings matter never run at once.
 - At an item's timebox: stop it, record where it stands and how to resume in the project's status

@@ -1,30 +1,38 @@
 # claude-config
 
-Claude Code user config. `make install` symlinks each entry in `config/` into `~/.claude` and every
-`~/.claude-*` profile directory (one per `$CLAUDE_CONFIG_DIR` account), on Linux, macOS and Windows.
+Shared engineering standards, roles, skills and guards for Claude Code and Codex.
 
 ## Setup
 
-```sh
-make setup     # install the pre-commit hook
-make install   # link config/ into every Claude config directory
-```
-
-- Windows: turn on Developer Mode (needed for symlinks) and run `setx PYTHONUTF8 1` (needed by
-  `make check`). Without make: `uv run sync.py install`.
-- Run `make install` again after a new profile's first launch.
-- An entry that exists only on the machine is moved into `config/`. One that exists in both is
-  backed up to `~/.claude-config-backup/<timestamp>/<config dir>/`, then replaced by the link.
-
-## Commands
+Install uv and Git. On Windows enable Developer Mode for symlinks and set
+`setx PYTHONUTF8 1`. The shell hooks assume a POSIX shell.
 
 ```sh
-make status        # link state; diffs any link replaced by a regular file
-make check         # all pre-commit checks
-make test          # hook tests
-make audit ARGS="--since 2026-12-01 --until 2026-12-07"  # friction metrics from session transcripts
-make update-hooks  # bump pre-commit hook versions older than 7 days
+make setup
+make install
+make status
 ```
+
+Use `PROVIDER=claude` or `PROVIDER=codex` to select one provider. Without make use
+`uv run sync.py install --provider codex`. The installer leaves existing files in place
+and reports conflicts. Run it again after adding a skill, role or Claude profile.
+Codex role files require the checkout and Codex home on the same filesystem.
+For roles linked to this checkout, installation replaces symbolic links (paths to files)
+with hard links (additional names for the same files).
+Open `/hooks` in Codex to review each new or changed hook before it can run.
+
+## Workflow
+
+- Edit global standards in `config/CLAUDE.md` and role definitions in `config/agents/`.
+  Run `make build` after edits or pulling changes. Start fresh sessions to load instructions.
+- Keep project instructions in `AGENTS.md`. Add `@AGENTS.md` to the project's `CLAUDE.md`.
+- Ask for a handoff, switch tools in the same worktree and say “Continue from the handoff”.
+  The handoff skill records the prompt under the worktree's Git directory. Paste the returned
+  prompt if the directory is unwritable.
+- Run `make audit ARGS="--since 2026-12-01 --until 2026-12-07"` for separate local reports.
+  Use `make status` to inspect links and stale output, `make check` for lint and schema checks,
+  `make test` for the suite and `make eval` for offline provider checks.
+- `make update-hooks` updates pre-commit hooks older than seven days.
 
 ## Hooks
 

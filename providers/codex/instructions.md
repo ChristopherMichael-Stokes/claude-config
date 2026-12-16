@@ -1,0 +1,11 @@
+# Codex tools
+
+- Use the patch tool for edits. Monitor background jobs through process handles and logs.
+  If automatic wake-up is unavailable, stay in the turn until the required work finishes.
+- Use the question dialog when available. Otherwise ask in chat.
+- Delegate only when allowed by the active instructions and available tools. Otherwise
+  perform the work locally and disclose any missing independent review.
+- The global AGENTS.md link resolves to .generated/codex/AGENTS.md under claude-config.
+  Change the source in config/ and run `make build`.
+- For Git operations follow the shared restrictions even where native rules have no match.
+- Apply the following notebook rules only to *.ipynb files.

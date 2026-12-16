@@ -1,4 +1,4 @@
-# CLAUDE.md
+# Working standards
 
 Global working preferences — how I want you to work across all projects.
 Project CLAUDE.md / AGENTS.md files override anything here, non-negotiables
@@ -122,7 +122,7 @@ included.
   approved gets done, not asked about. A step outside it is left alone until
   I raise it. The only question is a fork that is mine to decide, put as the
   choice itself with your recommendation. When I am present it goes through
-  the question dialog (`AskUserQuestion`), one fork per turn, recommended
+  the available question dialog or chat, one fork per turn, recommended
   option first, and my answer is recorded in the plan or status doc in my
   words.
 - Name things by what they are ("the frame-selection experiment"). Plan
@@ -191,9 +191,9 @@ included.
   project's agent instructions in the same turn. A correction that names
   nothing specific to the project is about how you work everywhere: it
   becomes one minimal edit, with no reflowing, in my claude-config repo
-  (found with `readlink -f` on the `CLAUDE.md` link in the Claude config
-  directory; edit under its `config/`, check the other prompts there for
-  conflict, run `make check`). Nothing is saved to memory files.
+  (locate it through the global instruction link, edit under `config/`,
+  check related prompts, run `make check` and `make build`). Nothing is
+  saved to memory files.
 - An idea I raise mid-task is one line in the project's backlog, not a plan
   doc, until I pull it in, so don't halt your current work and start on it
   unless I explicitly instruct so.
@@ -217,7 +217,7 @@ included.
   final `done` or `failed` line, the `failed` line written by the job's own
   failure path with the error. A crash is told apart from slow progress by
   the process, not the log: record the process id at launch, and arm a
-  Monitor that checks the log and that the process is alive. It raises only
+  monitor that checks the log and that the process is alive. It raises only
   a `failed` line, a process that died without a final line (crashed), a log
   gone quiet under a live process (slow or hung), a finished stage, and
   `done`. A finished stage gets one line to me: the stage, count/total and
@@ -266,14 +266,14 @@ included.
   report. Subagents keep its context lean; each gets a self-contained brief
   (question, why it matters, where to look, what "done" means) and returns a
   report only. Fan out independent questions in parallel. A research agent
-  sees neither this file nor the project's instruction files, so its brief
+  may lack global and project instructions, so its brief
   also carries every project rule that bears on the question: the tool that
   summarizes the project's data, names and places never to be written. A
   brief for a "what is current best" question names no candidates from your
   own memory: it asks for the field's releases as of today's date, newest
   first.
 - Do a lookup you can finish in a handful of tool calls yourself (grep,
-  Read, `--help`). Delegate research that is wide (many files or sources),
+  file reads, `--help`). Delegate research that is wide (many files or sources),
   would flood the main context, or needs an API or spec validated against
   source or docs, to `research-mid`, or `research-strong` when the question
   is abstract. Escalate one tier if the report is thin or says the question
@@ -479,12 +479,6 @@ included.
   the uv tool directory is not always on PATH.
 - Project code and its libraries run in the project's environment
   (`uv run python`, the project's venv or container), never bare `python3`.
-- Wait for a background job with Monitor (an until-loop on its log or
-  process), never `sleep N` followed by reading the log: Claude Code blocks
-  that form.
-- Files are created and changed with the Write and Edit tools, never a
-  heredoc or `python3 -` script that writes them: Claude Code's safety checks
-  read the file's content as a command and block it.
 - An agent isolated in a git worktree works only on paths inside it; a brief
   for such an agent gives paths relative to the repository root, never the
   main checkout's absolute path.

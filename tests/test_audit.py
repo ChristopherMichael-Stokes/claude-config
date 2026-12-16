@@ -255,3 +255,31 @@ def test_invalid_json_line_is_skipped_and_named(
     path.write_text(json.dumps(user("fine")) + "\n{not json\n", encoding="utf-8")
     assert len(list(audit.read_records(path))) == 1
     assert "broken.jsonl:2:" in capsys.readouterr().err
+
+
+def test_codex_rollout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path))
+    directory = tmp_path / "sessions"
+    directory.mkdir()
+    events = [
+        {"type": "user_message", "message": "duplicate"},
+        {"type": "item_completed", "item": {"type": "UserMessage", "content": [{"text": "hello"}]}},
+        {
+            "type": "item_completed",
+            "item": {"type": "CommandExecution", "aggregated_output": "no matches found"},
+        },
+        {"type": "task_complete", "last_agent_message": "all done"},
+    ]
+    for name, source in (("main", "cli"), ("child", {"subagent": {}})):
+        lines = [json.dumps({"type": "session_meta", "payload": {"source": source}})]
+        lines.extend(
+            json.dumps({"type": "event_msg", "timestamp": NOON, "payload": event})
+            for event in events
+        )
+        (directory / f"rollout-{name}.jsonl").write_text("\n".join(lines))
+    report = audit.codex_report(audit.Window(None, None))
+    assert report.human_prompts == 1
+    assert report.subagent_transcripts == 1
+    assert report.bash_calls == report.main_sessions + report.subagent_transcripts
+    assert report.main_unmatched_glob_failures == 1
+    assert [reply.words for reply in report.replies] == [2]

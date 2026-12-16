@@ -18,9 +18,27 @@ repo config/rules/         <-  ~/.claude/rules/          path-scoped rules
 repo config/hooks/         <-  ~/.claude/hooks/          hook scripts named in settings.json
 ```
 
-`install` adopts an entry that exists only on the machine into the repo, and backs up a conflicting
-machine copy under `~/.claude-config-backup/<timestamp>/<config dir>/` before linking. `status`
-reports each entry's state and diffs a link that something replaced with a regular file.
+The installer checks all destinations before linking. Conflicts block installation.
+Machine-only entries stay local. Status reports missing links and diffs replaced files.
+
+## Codex adapter
+
+`codex_adapter.py` renders ignored files in `.generated/codex/`. Global instructions combine
+`config/CLAUDE.md`, `providers/codex/instructions.md` and conditional notebook guidance.
+Claude loads its tool instructions from `config/rules/claude-tools.md` directly.
+
+Each role shares its description and body. Claude uses the model in frontmatter. Codex inherits
+the active model and selects low, medium or high reasoning effort by tier. Reader uses medium
+and decide uses high. Research, reader and decide run read-only. Tool availability and active
+delegation permissions can limit independent review.
+
+Codex refuses symlinks when loading roles. Each `agents/*.toml` is a hard link refreshed
+by the build for the active Codex home.
+Under `$CODEX_HOME` (default `~/.codex`), symlinks cover `AGENTS.md`,
+`hooks.json` and `rules/claude-config.rules`. Native settings, memory and credentials stay local.
+Personal skills link individually under `~/.agents/skills/`, excluding hidden and synced entries.
+The Bash and Stop events share the Claude scripts. Codex requires hook trust and its Git prefix
+rules cover direct commands only. Commands with global Git options can fall outside those rules.
 
 ## Instruction layers
 
@@ -49,6 +67,11 @@ attempt, and the hook then lets the reply through whatever its length.
 Subagent replies do not pass through Stop hooks.
 
 ## Usage audit
+
+Codex reports use `sessions/**/rollout-*.jsonl` under the active profile. Completed user
+messages and command executions take precedence over legacy events of the same kind per file.
+Task completion supplies final replies. Codex wake-ups cannot be distinguished reliably.
+Nested rollouts contribute only command metrics.
 
 `audit.py` reads the session transcripts under `projects/` in every config directory that
 `sync.py` finds and prints one `metric | value` table for a date window: prompts typed, prompts

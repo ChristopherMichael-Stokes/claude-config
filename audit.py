@@ -3,7 +3,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["pydantic==2.14.4"]
 # ///
-"""Measure friction in the Claude Code session transcripts of every account on this machine.
+"""Measure friction in Claude Code transcripts and Codex rollouts.
 
 Reads '<config dir>/projects/<project>/<session>.jsonl' (main sessions) and
 '<config dir>/projects/<project>/<session>/subagents/agent-*.jsonl' (subagent transcripts) from
@@ -33,17 +33,19 @@ Usage: ./audit.py [--since YYYY-MM-DD] [--until YYYY-MM-DD]  (Windows: uv run au
 """
 
 import argparse
+import json
 import re
 import statistics
 import sys
 from collections import Counter
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from codex_adapter import codex_home
 from sync import claude_config_dirs
 
 PROJECTS_DIRECTORY = "projects"
@@ -402,12 +404,132 @@ def render(report: Report) -> str:
     return "\n".join(f"{metric:<{width}} | {value}" for metric, value in rows)
 
 
+class CodexItem(_TranscriptModel):
+    """Completed UI item from a Codex rollout."""
+
+    type: str
+    content: list[TextPart] = []
+    aggregated_output: str | None = None
+
+
+class CodexEvent(_TranscriptModel):
+    """Event fields that contribute to shared metrics."""
+
+    type: str
+    item: CodexItem | None = None
+    message: str | None = None
+    last_agent_message: str | None = None
+    aggregated_output: str | None = None
+
+
+def codex_events(path: Path) -> Iterator[tuple[datetime, CodexEvent]]:
+    """Ignore model context and intermediate messages, keeping only measured events."""
+    with path.open(encoding="utf-8") as handle:
+        for number, line in enumerate(handle, 1):
+            try:
+                raw = json.loads(line)
+                if raw.get("type") != "event_msg":
+                    continue
+                data = raw["payload"]
+                if data.get("type") not in {
+                    "item_completed",
+                    "task_complete",
+                    "user_message",
+                    "exec_command_end",
+                }:
+                    continue
+                if data.get("type") == "item_completed" and data.get("item", {}).get(
+                    "type"
+                ) not in {"UserMessage", "CommandExecution"}:
+                    continue
+                event = CodexEvent.model_validate(data)
+                moment = datetime.fromisoformat(raw["timestamp"])
+            except (ValueError, KeyError, AttributeError, TypeError):
+                print(f"skipped {path}:{number}: invalid Codex event", file=sys.stderr)
+                continue
+            yield moment, event
+
+
+def codex_records(path: Path, *, subagent: bool) -> Iterator[Record]:
+    """Use completed items, falling back to legacy events without counting both."""
+    prompts = []
+    commands = []
+    legacy_prompts = []
+    legacy_commands = []
+    replies = []
+    for moment, event in codex_events(path):
+        if event.item and event.item.type == "UserMessage":
+            prompts.append((moment, "".join(part.text or "" for part in event.item.content)))
+        elif event.item:
+            commands.append((moment, event.item.aggregated_output))
+        elif event.type == "user_message":
+            legacy_prompts.append((moment, event.message or ""))
+        elif event.type == "exec_command_end":
+            legacy_commands.append((moment, event.aggregated_output))
+        elif event.last_agent_message:
+            replies.append((moment, event.last_agent_message))
+    records = []
+    for moment, text in prompts or legacy_prompts:
+        records.append(
+            Record(
+                type="user",
+                timestamp=moment,
+                origin=Origin(kind="subagent" if subagent else HUMAN_ORIGIN),
+                message=Message(content=text),
+            )
+        )
+    for index, (moment, output) in enumerate(commands or legacy_commands):
+        call = Block(type="tool_use", id=str(index), name=BASH_TOOL)
+        result = Block(type="tool_result", tool_use_id=str(index), content=output)
+        records.extend(
+            [
+                Record(type="assistant", timestamp=moment, message=Message(content=[call])),
+                Record(type="user", timestamp=moment, message=Message(content=[result])),
+            ]
+        )
+    for moment, text in replies:
+        records.extend(
+            [
+                Record(type="assistant", timestamp=moment, message=Message(content=text)),
+                Record(type="system", timestamp=moment, subtype=TURN_DURATION_SUBTYPE),
+            ]
+        )
+    yield from sorted(
+        records, key=lambda record: record.timestamp or datetime.min.replace(tzinfo=UTC)
+    )
+
+
+def codex_report(window: Window) -> Report:
+    """Separate nested rollouts by their session metadata."""
+    directory = codex_home()
+    main = []
+    nested = []
+    for path in (directory / "sessions").rglob("rollout-*.jsonl"):
+        with path.open(encoding="utf-8") as handle:
+            try:
+                source = json.loads(handle.readline())["payload"].get("source")
+            except (ValueError, KeyError, TypeError, AttributeError):
+                print(f"skipped {path}: invalid session metadata", file=sys.stderr)
+                continue
+        subagent = isinstance(source, dict) and "subagent" in source
+        target = nested if subagent else main
+        target.append(codex_records(path, subagent=subagent))
+    return measure(window, [directory], main, nested)
+
+
 def main() -> int:
     """Print the audit table for the requested window."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--since", type=date.fromisoformat, help="first local date, YYYY-MM-DD")
     parser.add_argument("--until", type=date.fromisoformat, help="last local date, YYYY-MM-DD")
+    parser.add_argument("--provider", choices=("all", "claude", "codex"), default="all")
     arguments = parser.parse_args()
+    if arguments.provider in {"all", "codex"}:
+        print("Codex")
+        print(render(codex_report(Window(arguments.since, arguments.until))))
+        if arguments.provider == "codex":
+            return 0
+    print("Claude Code")
     config_dirs = claude_config_dirs()
     main_paths, subagent_paths = find_transcripts(config_dirs)
     report = measure(
