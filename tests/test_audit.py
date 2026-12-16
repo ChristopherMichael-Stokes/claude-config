@@ -248,8 +248,10 @@ def test_reply_cap_is_the_reply_length_hook_cap() -> None:
     assert load_reply_length_hook().REPLY_WORD_CAP == audit.REPLY_WORD_CAP
 
 
-def test_invalid_json_line_names_file_and_line(tmp_path: Path) -> None:
+def test_invalid_json_line_is_skipped_and_named(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     path = tmp_path / "broken.jsonl"
     path.write_text(json.dumps(user("fine")) + "\n{not json\n", encoding="utf-8")
-    with pytest.raises(ValueError, match=r"broken\.jsonl:2:"):
-        list(audit.read_records(path))
+    assert len(list(audit.read_records(path))) == 1
+    assert "broken.jsonl:2:" in capsys.readouterr().err

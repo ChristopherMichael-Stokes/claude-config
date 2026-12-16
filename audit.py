@@ -185,7 +185,7 @@ class Report:
 
 
 def read_records(path: Path) -> Iterator[Record]:
-    """Yield the records of one transcript; a line that does not parse raises 'ValueError'."""
+    """Yield the records of one transcript; a line that does not parse is reported on stderr."""
     with path.open(encoding="utf-8") as handle:
         for line_number, line in enumerate(handle, start=1):
             if not line.strip():
@@ -193,8 +193,8 @@ def read_records(path: Path) -> Iterator[Record]:
             try:
                 yield Record.model_validate_json(line)
             except ValidationError as error:
-                message = f"{path}:{line_number}: {error}"
-                raise ValueError(message) from error
+                # Claude Code can leave a record cut off mid-string when a write is interrupted
+                print(f"skipped {path}:{line_number}: {error.errors()[0]['msg']}", file=sys.stderr)
 
 
 def find_transcripts(config_dirs: Iterable[Path]) -> tuple[list[Path], list[Path]]:
