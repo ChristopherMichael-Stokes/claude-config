@@ -21,6 +21,15 @@ For roles linked to this checkout, installation replaces symbolic links (paths t
 with hard links (additional names for the same files).
 Open `/hooks` in Codex to review each new or changed hook before it can run.
 
+### Codex skill defaults
+
+Keep all skills from this repo enabled. Among bundled and plugin skills, keep
+only `openai-docs` and `video-tool:video-understanding` enabled.
+
+On each machine, [disable the other skills](https://developers.openai.com/codex/skills/)
+with `[[skills.config]]` entries in `~/.codex/config.toml`, then restart Codex.
+`make install` leaves these local settings unchanged.
+
 ## Workflow
 
 - Edit global standards in `config/CLAUDE.md` and role definitions in `config/agents/`.
