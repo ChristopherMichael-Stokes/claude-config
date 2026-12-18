@@ -1,40 +1,42 @@
 ---
 name: visual-review
 description: >-
-  Standards for the artifact page that ends work judged by eye (images, fits, meshes, maps,
-  plots) and for an experiment's results page: verdict first, both axes labelled, before/after
-  panels, overlays, blink toggle, subject selection, a how-to-read note and the reader check
-  before publishing. Use when building or reviewing such a page, and when checking renders,
-  plots or screenshots during the work.
+  Use before planning or producing visual results, plots, renders or screenshots
+  and when reviewing them. Agree on the purpose first, then the visual format.
 ---
 
-# Visual review page
+# Visual results
 
-Publish the page as an artifact, with metrics beside the views, never instead of them.
+## Before producing anything
 
-- The page opens with the question it answers and the verdict, in plain words, before any table,
-  plot or control. An experiment's page gives hypothesis, prediction, result and verdict per
-  claim, then what was not tested.
-- Only the views the question needs: a view that changes no verdict is left out.
-- Every term the user has not used themselves is defined where it first appears.
-- Both axes of every panel are labelled with quantity and unit: image panels with column and row
-  in pixels, bar charts on the category axis too. A figure-level label shared between panels
-  does not count.
-- Before and after on the same subjects, same crop, same scale, with an overlay that makes the
-  question checkable (the reference outline over the image) and a blink toggle for A against B.
-- Subjects chosen by a rule fixed before fitting, spread across the cases, never by how good
-  they look. Worst cases shown beside typical ones.
-- Spread across places or conditions (one per compass direction, say), with sites that failed
-  listed as failed.
-- A short "how to read this" at the top: what each panel is, the one question to answer, known
-  artefacts.
+Work through these questions with the user in order, one at a time. Use what
+they have already said. Wait for agreement at each step before moving on.
+
+1. What exactly do you want to be able to tell by looking at this, and why
+   does that matter? Confirm the observation and its purpose in the user's
+   words before discussing formats.
+2. Which visual format makes that easiest to see? Recommend a format and
+   briefly explain what the user would look at to make the judgement. Raise
+   any gap in a requested format here. Wait for the user's choice before
+   writing plotting code or producing even a draft.
+
+## Agreed views
+
+- Default to a standalone PNG page. Match the user's graphs, axes, scales,
+  grouping and layout. Preserve familiar plot conventions.
+- Use concise titles, labels and legends. Label both axes of each panel
+  with quantity and unit where applicable. Add a note only if omitting it
+  would mislead. Skip introductions, reading guides and written verdicts.
+- For direct comparisons, match subjects, crops and scales unless specified
+  otherwise. Follow the agreed selection rule and mark missing or failed cases.
+  Include metrics, overlays or controls only when requested or needed to
+  answer the question.
 
 ## Before publishing
 
-The `reader` agent gets the rendered page (a screenshot of every view, and the page's text) and
-the user's question, nothing else: no findings, no intended conclusion. Publish on its "publish"
-verdict. On "do not publish", fix what it lists and run it again, or surface the disagreement to
-the user.
+Give `reader` the PNG itself or screenshots of each view and any report text,
+plus the agreed question, why it matters and the chosen format. Withhold findings and intended
+conclusions. Fix blocking issues and repeat the check or surface the disagreement.
 
 ## Checking renders during the work
 

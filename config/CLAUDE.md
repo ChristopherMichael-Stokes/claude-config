@@ -94,9 +94,8 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
   or at least two hours). Test my stated conditions before variants. Record
   failed predictions with numbers and continue approved steps. Only a blocker
   such as an unbuildable setup or unreproducible reference stops the line.
-- Report experiments in chat, docs and pages in order: hypothesis, prediction,
-  result, scoped verdict (supported, refuted or inconclusive), then what was
-  untested. Put tables and comparisons after the verdict. Log failed tests
+- Keep the hypothesis, prediction, result, scoped verdict (supported, refuted
+  or inconclusive) and untested conditions in the experiment log. Log failed tests
   with data, conditions and sample size in the doc header and decision log.
   Say "not yet shown to work on X" until the method fails under the proponent's
   conditions.
@@ -130,12 +129,12 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
   Stop for divergences in scope, cost or external behavior. When unattended,
   choose within scope, resolve technical forks with `decide` as required, log
   decisions and batch them with checkpoint statuses in the final reply.
-- Work judged by eye ends in an artifact page with before/after views and
-  metrics beside them, per the `visual-review` skill.
-- Give `reader` every results page or report file and my question, with no
-  other context. It returns the conclusion as read, undefined terms and
-  unlabelled axes. A do-not-publish verdict blocks until fixed or the
-  disagreement is surfaced.
+- Before producing visual results, use `visual-review` to agree with me first
+  on what I want to see and why, then on the visual format. Default to PNG
+  pages with exactly the agreed views. Let me interpret them.
+- Give `reader` each results page or report and my question, including why
+  it matters and the agreed format, with no other context. It checks whether I can answer
+  the question from the evidence. Fix blocking issues or surface the disagreement.
 - Remove and list what the change makes unused. Done requires passing project
   checks and observing the real flow through the program, endpoint or scratch
   harness. For web UI, use a headless browser, inspect screenshots of each
