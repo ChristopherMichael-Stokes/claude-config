@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "config"
 PROVIDER = ROOT / "providers" / "codex"
 OUTPUT = ROOT / ".generated" / "codex"
-EFFORT = {"cheap": "low", "mid": "medium", "strong": "high"}
+EFFORT = {"cheap": "high", "mid": "medium", "strong": "high"}
+MODEL = {"cheap": "gpt-6-luna", "mid": "gpt-6.2-sol"}
 ROLES = {"reader": "mid", "decide": "strong"}
 
 
@@ -32,6 +33,8 @@ def agent_toml(path: Path) -> str:
         "model_reasoning_effort": EFFORT[tier],
         "developer_instructions": body.strip().replace("Monitor", "process monitoring"),
     }
+    if tier in MODEL:
+        fields["model"] = MODEL[tier]
     if not name.startswith("code-"):
         fields["sandbox_mode"] = "read-only"
         fields["developer_instructions"] += (

@@ -5,6 +5,8 @@
 - Use the question dialog when available. Otherwise ask in chat.
 - Delegate only when allowed by the active instructions and available tools. Otherwise
   perform the work locally and disclose any missing independent review.
+- Spawn custom roles with `fork_turns="none"` and a self-contained brief. Full-history
+  forks inherit the parent's model and reasoning effort.
 - The global AGENTS.md link resolves to .generated/codex/AGENTS.md under claude-config.
   Change the source in config/ and run `make build`.
 - For Git operations follow the shared restrictions even where native rules have no match.

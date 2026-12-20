@@ -18,18 +18,22 @@ def test_codex_standards_and_roles() -> None:
     assert "Apply the following notebook rules" in prompt
     assert "Monitor (" not in prompt
     assert "Write and Edit tools" not in prompt
+    assert 'fork_turns="none"' in prompt
+    models = {"cheap": "gpt-6-luna", "mid": "gpt-6.2-sol"}
+    efforts = {"cheap": "high", "mid": "medium", "strong": "high"}
     for role in ("research", "code"):
-        for tier, effort in adapter.EFFORT.items():
+        for tier, effort in efforts.items():
             name = f"{role}-{tier}"
             agent = tomllib.loads(files[adapter.OUTPUT / "agents" / f"{name}.toml"])
             assert agent["model_reasoning_effort"] == effort
+            assert agent.get("model") == models.get(tier)
             assert agent["name"] == name
             assert (agent.get("sandbox_mode") == "read-only") == (role == "research")
-    for role in ("reader", "decide"):
-        assert (
-            tomllib.loads(files[adapter.OUTPUT / "agents" / f"{role}.toml"])["sandbox_mode"]
-            == "read-only"
-        )
+    for role, tier in (("reader", "mid"), ("decide", "strong")):
+        agent = tomllib.loads(files[adapter.OUTPUT / "agents" / f"{role}.toml"])
+        assert agent["sandbox_mode"] == "read-only"
+        assert agent.get("model") == models.get(tier)
+        assert agent["model_reasoning_effort"] == efforts[tier]
 
 
 def test_guard_registration() -> None:

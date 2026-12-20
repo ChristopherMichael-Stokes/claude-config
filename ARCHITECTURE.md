@@ -27,9 +27,11 @@ Machine-only entries stay local. Status reports missing links and diffs replaced
 `config/CLAUDE.md`, `providers/codex/instructions.md` and conditional notebook guidance.
 Claude loads its tool instructions from `config/rules/claude-tools.md` directly.
 
-Each role shares its description and body. Claude uses the model in frontmatter. Codex inherits
-the active model and selects low, medium or high reasoning effort by tier. Reader uses medium
-and decide uses high. Research, reader and decide run read-only. Tool availability and active
+Each role shares its description and body. Claude uses the model in frontmatter.
+Codex profiles share one routing policy. Use GPT-6 Luna for cheap and GPT-6.2 Sol for mid
+and reader, accepting possible API errors on cheap roles. Cheap uses high reasoning effort,
+mid and reader use medium, and strong and decide inherit the active model at high effort.
+Research, reader and decide run read-only. Tool availability and active
 delegation permissions can limit independent review.
 
 Codex refuses symlinks when loading roles. Each `agents/*.toml` is a hard link refreshed
