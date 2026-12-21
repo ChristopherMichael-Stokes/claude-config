@@ -67,7 +67,7 @@ Read: <existing files and sections needed for the next step>.
 [if large outputs] <free space> free on <path>; check `df -h <path>` before each large write.
 [if the work runs unattended] Run the units as an afk window until <end time>: never end a turn
   waiting on the owner.
-Timebox: <the user's figure, otherwise at least 2 hours> a unit.
+Timebox: <the user's limit and its scope, otherwise at least 2 hours per unit>.
 [if the user asked for commits] Commit nothing until every unit is done, then make one commit
   per unit: `git commit` asks for permission and would stall unattended work.
 Before any work, after reading, send the owner a read-back of four lines at most: paraphrase
@@ -83,7 +83,8 @@ Before any work, after reading, send the owner a read-back of four lines at most
 
 Filling rules for the writer:
 
-- Timebox: the user's figures if they gave them, otherwise at least 2 hours a unit.
+- Preserve the scope of each timebox. Carry an existing deadline across the handoff
+  with its date and time zone. A new session never restarts a debug stack's clock.
 - Give paths and section names without repeating their contents. Omit preamble and sign-off.
 
 ## 4. Reply

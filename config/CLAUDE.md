@@ -87,6 +87,8 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
   Proceed that turn if approved and aligned. Wait if approval is missing or the
   read-back exposes a gap. Skip this for questions, single steps and in-job
   follow-ups.
+- Use `debug-stack` when I ask for a debug stack or the current investigation
+  has one. Reopen it after a handoff or context loss before continuing.
 - Before exploration or experiments beyond a short session, say what they
   would settle and ask. Mechanical work is exempt.
 - Start each experiment with a short card: hypothesis (mine if given), what
