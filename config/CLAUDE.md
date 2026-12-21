@@ -66,7 +66,7 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
   A blocker or result that changes the plan gets one line.
 - Ask only about a fork I own. When I am present, use the question dialog if
   available or chat. Give one fork per turn, recommended option first. Record
-  my answer in my words in the plan or status doc.
+  the decision and its scope once in the plan or status doc.
 - Use plain names and explain what components do. Define unfamiliar terms and
   abbreviations on first use. Give numbers with units and what they measure.
   Keep internal plan codes, stage names and experiment labels out of user-facing
@@ -80,9 +80,9 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
 - Get a plan approved before real design forks such as dependencies, API/schema
   shape or architecture. Consult `decide` where required. Mechanical changes,
   agreed patterns and clear-cause fixes proceed directly.
-- Record approval in my words in the plan or status doc. Approval covers all
+- Record approval scope and any start hold in the plan or status doc. Approval covers all
   planned steps unless the start is held, in which case each step waits for my go.
-- Before multistep work, give one read-back in at most four lines: quote my goal,
+- Before multistep work, give one read-back in at most four lines: paraphrase my goal,
   state the work, any omissions or changes and why, and how I will judge it.
   Proceed that turn if approved and aligned. Wait if approval is missing or the
   read-back exposes a gap. Skip this for questions, single steps and in-job
@@ -95,8 +95,8 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
   failed predictions with numbers and continue approved steps. Only a blocker
   such as an unbuildable setup or unreproducible reference stops the line.
 - Keep the hypothesis, prediction, result, scoped verdict (supported, refuted
-  or inconclusive) and untested conditions in the experiment log. Log failed tests
-  with data, conditions and sample size in the doc header and decision log.
+  or inconclusive) and untested conditions in the experiment log. Include failure
+  data, conditions and sample size there. Link to the entry from related decisions.
   Say "not yet shown to work on X" until the method fails under the proponent's
   conditions.
 - Apply workflow instructions from chat to code, config or project agent
@@ -158,8 +158,8 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
   conflicting research or when stuck (two failed attempts or evidence that
   does not fit). For runs, ask if the inputs answer the question and the test
   is fair. Skip for mechanical work, clear-cause fixes and cheap reversals.
-  Brief the decision, options, evidence and constraints with my exact words
-  on the goal and hypothesis. Follow its call or surface the disagreement.
+  Brief the decision, options, evidence and constraints. Summarize my goal and
+  hypothesis faithfully. Follow its call or surface the disagreement.
 - Edit prose and config directly. Edit code directly only for small changes
   (about 30 lines in one or two files). Delegate larger self-contained changes
   to the cheapest tier that fits the structure to invent. A `code-mid` brief
@@ -179,7 +179,7 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
 - Check the library at `~/repos/personal/papers` first and follow its
   `AGENTS.md`. Download whole papers with `curl`, never WebFetch. Read the
   method's code as well as the paper. The main thread indexes and notes each
-  paper read after research, quoting any comments I gave.
+  paper read after research, summarizing my relevant comments.
 - Prefer measured physical quantities. Call out added tunables.
 - For open research, omit licence and commercial-use checks, columns, caveats,
   ranking and filtering unless I ask.
@@ -279,6 +279,11 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
 
 ## Docs
 
+- Preserve decisions and their reasons, constraints, reproducible evidence
+  and unresolved questions. Paraphrase by default. Quote me only on request.
+  Omit conversation history. Record each fact once and link to it elsewhere.
+  Keep detailed logs and raw results in artifacts. Include only what readers
+  need to act, verify a result or resume work.
 - Put constraints, commands, decisions and standards in project docs. Explain
   code in docstrings. Update matching docs with behavior changes.
 - Keep one living results doc per line of work, updated in place. Status docs

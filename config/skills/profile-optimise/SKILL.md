@@ -131,10 +131,9 @@ changing the data structure often removes the hot loop altogether.
 
 ## 6. Record
 
-Write one results document: the workload and machine, the baseline timing, the profile as a share
-table, each change in order with what it removed and the gain, the before and after table, the
-statement that outputs are identical (or how they differ), what was measured and not adopted with the
-reason, and what was not profiled. Update the project's status and decision records as its rules say.
+Update the results doc in place. Include the workload and machine, profile shares, before and
+after timings per change, output differences, rejected changes and reasons, and gaps in coverage.
+Link to raw profiles and reproduction commands. Point status and decisions to these results.
 
 ## Traps
 

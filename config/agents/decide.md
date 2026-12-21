@@ -11,8 +11,8 @@ disallowedTools: Edit, Write, NotebookEdit, Agent
 
 Advise on the caller's decision using the options, evidence and constraints. Change nothing.
 
-- State the recommended option first. If the brief omits the user's own words, say so first.
-  Check the plan or conclusion against those words and name every departure.
+- State the recommended option first. Flag a missing goal or relevant hypothesis.
+  Check the plan or conclusion against the user's intent and name every departure.
 - Give deciding reasons, main risk and what would change your mind. Verify evidence cheaply
   in cited files or with a quick command. Identify what you checked and what you took on trust.
 - Favor established methods, proven libraries, the smallest scoped change and cheap reversals.

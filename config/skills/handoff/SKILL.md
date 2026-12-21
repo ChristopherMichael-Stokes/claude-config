@@ -10,18 +10,14 @@ description: Generate a minimal prompt that starts a fresh session on the next s
 When asked to continue, read the named handoff or the current worktree's
 `git rev-parse --git-path agent-handoff.md`. Check its branch, HEAD, working tree, running jobs
 and referenced documents against current state. Reconcile changes before using the prompt.
-Respect recorded scope and holds. A handoff grants no new permissions. If the file is absent
+Keep handoff details local on resume. Respect recorded scope and holds.
+A handoff grants no new permissions. If the file is absent
 or belongs to another task, ask for the intended prompt. Skip the writing steps on resume.
 
 ## Write a handoff
 
-Two sessions take part:
-
-- **This session** (the writer) follows steps 1 to 4: it works out the next stage, persists what
-  only the conversation holds, writes the prompt and replies to the user.
-- **The next session** (the reader) sees only the prompt text and the repo. It has no access to
-  this conversation or to this skill, so every instruction for it is written inside the prompt;
-  the template in step 3 carries them.
+Use the worktree's local `agent-handoff.md` for all continuation notes. A handoff
+never creates or edits tracked docs. The next session has only the prompt and the repo.
 
 ## 1. Infer the scope
 
@@ -40,34 +36,14 @@ plausible.
   processes, scratch work the next stage depends on, decisions the user left open.
 - What the user set on the work: boundaries it must not cross, timeboxes, whether commits are
   wanted.
-- Every request the user made for the next stage, in their words: items, datasets, methods to
-  try. Each one is in the plan or tracker the prompt points at before the prompt is written.
+- Include any requested items, datasets or methods missing from the plan in the local prompt.
 - Free disk space where the next stage writes (`df -h <path>`), when it writes large outputs.
 
-## 2. Persist before handing off
+## 2. Gather local context
 
-The reader finds results in the repo only if they are there. Before writing the prompt, move
-everything that exists only in this conversation into the project's knowledge store (the docs
-folder its instruction files name: status log, plans, results docs), then check the store.
-
-- Sweep the conversation for content that a reset would wipe: subagent and research reports,
-  measurements and tables, run recipes (commands, environments, weight sources, input scaling),
-  traps and failure modes, decisions with their reasons, the user's verdicts on renders and
-  results, specs briefed to agents, review-page links. Add each to the matching doc, or a new
-  results or recipes doc, with numbers kept; do not summarise away the figures.
-- Update the status or decision log and the tracker so the reader finds the true state: what is
-  done, what is paused and why, what is approved, what awaits the user.
-- Record scratch and running state: which scratch directories exist, what each holds, which the
-  next stage reads (inputs, caches, stores, features, weights), how to rerun, and any process
-  still running with its log path and how to stop it. Move model weights or data that live only
-  in an ephemeral location (a session scratchpad, a temp dir) somewhere durable, or record how to
-  recreate them.
-- Never delete scratch as part of a handoff. List what could be removed and what it would cost
-  to regenerate; deletion is the user's decision.
-- Follow the project's own rules for commits: commit docs only if the user has allowed it;
-  otherwise leave them uncommitted and say so in the reply.
-- Reread the knowledge store against the conversation once: anything the next stage needs that
-  is still only in the conversation goes in before the prompt is written.
+Link to existing evidence. Paraphrase only what the reader still needs to resume:
+progress, blockers, decisions, open questions, checks and required scratch inputs.
+Include how to recreate ephemeral inputs. Verify links and paths. Never delete scratch.
 
 ## 3. Write the prompt
 
@@ -77,26 +53,25 @@ template is addressed to the reader.
 
 ```text
 Carry on with <stage, as the project names it>: <units, in the order the user approved>.
-Read: <instruction file>; <plan or tracker> (<sections>); <status doc>;
-  <results docs> (<sections>).
+Read: <existing files and sections needed for the next step>.
+[if needed] Resume from <local context missing from those references>.
 [if approved] The owner approved these units and their order; bring the owner only forks that
   change scope, cost or what ships.
 [if approved, start held] The owner approved these units and their order; each unit starts only
   on the owner's go.
 [if not approved] The plan for these units awaits the owner's approval.
-[one per boundary] <a limit the user set on the work, even when a doc records it>
+[if limits apply] Respect <constraints or link to existing section>.
 [one per group of uncommitted work] <files>: written by <who>, <state: unchecked, unexercised,
-  finished>; <what to do with them>; commit with <unit>.
-[if runs or scratch matter] Keep <runs, stores, scratch>; <run> is the baseline for <unit>;
-  check it with `<command>`, stop it with `<command>`.
+  finished>; <what to do with them>.
+[if jobs are running] <job and process ID>: monitor <log path>, stop with `<command>`.
 [if large outputs] <free space> free on <path>; check `df -h <path>` before each large write.
 [if the work runs unattended] Run the units as an afk window until <end time>: never end a turn
   waiting on the owner.
 Timebox: <the user's figure, otherwise at least 2 hours> a unit.
 [if the user asked for commits] Commit nothing until every unit is done, then make one commit
   per unit: `git commit` asks for permission and would stall unattended work.
-Before any work, after reading, send the owner a read-back of four lines at most: the goal in
-  the owner's words as the docs record them, quoted; what you will do, unit by unit; anything
+Before any work, after reading, send the owner a read-back of four lines at most: paraphrase
+  the goal; state what you will do, unit by unit; anything
   left out or changed and why; how the owner will judge the result.
 [if approved] Then start the work in the same turn without waiting; the owner corrects the brief
   by replying if your read-back shows you misread it. Later updates follow the usual status
@@ -109,25 +84,17 @@ Before any work, after reading, send the owner a read-back of four lines at most
 Filling rules for the writer:
 
 - Timebox: the user's figures if they gave them, otherwise at least 2 hours a unit.
-- The reading list gives paths with section names, never their content: no results, numbers,
-  conclusions, goals, design choices or rules that the docs already carry. The reader quotes the
-  goal in its read-back from what it read; that read-back is how the user checks it understood
-  the brief.
-- A boundary line is the exception: one line per limit the user set, even when a doc records it,
-  because it is the one thing the reader must not get wrong ("changes only code and models: no
-  smaller search space").
-- No preamble or sign-off. A prompt past about twelve lines above the read-back paragraph
-  carries something the repo should hold instead.
+- Give paths and section names without repeating their contents. Omit preamble and sign-off.
 
 ## 4. Reply
 
-The filled prompt in a single fenced block, then at most two lines outside it for anything the
-user must do first (commit pending work, stop a process) and one line saying what was persisted
-to the knowledge store and where. In a Git worktree also save the prompt,
-branch, HEAD, verification results and next action to the path from
-`git rev-parse --git-path agent-handoff.md`. This is local to the worktree. Preserve a different
-unfinished task under a distinct filename and report the path. Omit secrets. Outside Git or
-when the path is unwritable, use the fenced prompt alone and say why.
+Save the prompt, branch, HEAD, verification results and next action at the path returned by
+`git rev-parse --git-path agent-handoff.md`.
+Preserve a different unfinished task under a distinct filename and report the path.
+Never stage handoff notes. Omit secrets.
+
+Return the filled prompt in one fenced block and at most two lines of prerequisites.
+Outside Git or when the local path is unwritable, return the prompt alone and say why.
 
 A process that ends after the prompt is written gets one line saying which prompt line no longer
 applies.

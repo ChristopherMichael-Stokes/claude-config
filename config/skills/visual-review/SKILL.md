@@ -13,8 +13,8 @@ Work through these questions with the user in order, one at a time. Use what
 they have already said. Wait for agreement at each step before moving on.
 
 1. What exactly do you want to be able to tell by looking at this, and why
-   does that matter? Confirm the observation and its purpose in the user's
-   words before discussing formats.
+   does that matter? Confirm your understanding of the observation and its
+   purpose before discussing formats.
 2. Which visual format makes that easiest to see? Recommend a format and
    briefly explain what the user would look at to make the judgement. Raise
    any gap in a requested format here. Wait for the user's choice before

@@ -37,9 +37,9 @@ Work out the status from the project's tracker, decision log and `git log`, not 
 
 ## Recommend
 
-- Delete: leftovers of shipped or rejected work, once every result, measurement and decision
-  they hold is in the docs. If one is not, the recommendation is "lift out, then delete", and
-  the row names what to lift and where it goes.
+- Delete: leftovers of shipped or rejected work once decisions and reproducible evidence
+  are preserved. For unique evidence still needed, recommend "lift out, then delete" and
+  name what to preserve and where.
 - Keep: anything a queued or paused stage reads, and caches or downloads that are slow to
   regenerate, unless disk is tight.
 - Merge or retire: docs that overlap or describe finished work. Name the surviving file.

@@ -24,10 +24,8 @@ for an answer idles the session until they return.
   quick; an empty queue ends the window early.
 - Give each item a timebox: the user's if they gave one, otherwise at least 2 hours, or the
   window when it is shorter.
-- Send the read-back the global instructions define, then start without waiting. Four lines at
-  most: the goal in the user's words, quoted; what will be done, with each item's timebox; what
-  is left out or changed and why; how the user will judge the result. The return time and the
-  hard stop go on one of those lines.
+- Send the global read-back with each item's timebox, the return time and hard stop.
+  Then start without waiting.
 
 ## Keep working
 
@@ -64,7 +62,7 @@ By the hard stop:
 
 - Nothing running unless the closing report names it with how to stop it; stop `caffeinate`.
 - The project's checks pass on the final tree; commits made if the user asked for them.
-- The status doc, results docs and decision log hold the window's state.
+- Update each fact once in the relevant project doc. Link to evidence from status.
 
 The closing report is a file in the session scratchpad; the docs already hold the state it
 reports:

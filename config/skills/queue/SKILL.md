@@ -20,7 +20,7 @@ Building the queue starts nothing. The queue is held until the user gives the go
 ## 1. Collect the items
 
 - Take the items from the conversation and the project's plan, status and backlog docs, each with
-  the user's own words for what it is for. An item the user mentioned as an idea stays in the
+  a brief purpose. An item the user mentioned as an idea stays in the
   backlog unless they put it in the queue.
 - Check every item the user asked for in the conversation against the list; a request missing
   from it is added, or named to the user as left out.
@@ -70,14 +70,13 @@ for a machine job the hardware it holds and the disk it writes.
 
 ## 6. Write it down
 
-Write a section into the project's plan doc, `Queue, <date>`:
+Update the plan's queue section in place. Link to existing decisions and constraints.
 
-- Approval state in the user's words: drafted, approved, or approved with the start held.
+- Approval state: drafted, approved, or approved with the start held.
 - The run's end time and when the user checks in.
 - The ordered units, numbered, each with its kind, estimate and what runs alongside it.
 - Defaults put to the user and not objected to.
-- Working rules for the run: the pacing lines, hardware limits, disk rules, and the machine's
-  known traps from the project's docs (commands that crash it, jobs that cannot share it).
+- Run-specific pacing, hardware and disk limits. Link to known machine constraints.
 
 Point the status doc's queue entry at that section.
 
