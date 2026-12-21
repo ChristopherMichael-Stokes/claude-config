@@ -1,6 +1,8 @@
 """Offline checks for shared instructions, roles, enforcement and installation."""
 
 import json
+import os
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -71,6 +73,11 @@ def test_install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert sync.main() == 0
     assert sync.main() == 0
     assert local.read_text() == "# local"
+    if os.name == "posix":
+        for name in ("cde", "cdx"):
+            launcher = tmp_path / ".local/bin" / name
+            assert launcher.samefile(adapter.SOURCE / "bin" / name)
+            assert os.access(launcher, os.X_OK)
     role = home / "agents/decide.toml"
     source = adapter.OUTPUT / "agents/decide.toml"
     assert not role.is_symlink()
@@ -93,6 +100,86 @@ def test_install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert sync.main() == 0
     (adapter.OUTPUT / "AGENTS.md").write_text("stale")
     assert sync.main() == 1
+
+
+@pytest.fixture(params=(".codex", "custom codex"))
+def launcher_environment(tmp_path: Path, request: pytest.FixtureRequest) -> dict[str, str]:
+    """Provide isolated CLI executables that expose their environment and arguments."""
+    for program in ("claude", "codex"):
+        executable = tmp_path / program
+        executable.write_text('#!/bin/sh\nprintf "%s\\n" "$CLAUDE_CONFIG_DIR" "$@"\n')
+        executable.chmod(0o755)
+    env = {"HOME": str(tmp_path), "PATH": str(tmp_path)}
+    codex_home = tmp_path / request.param
+    codex_home.mkdir()
+    if request.param != ".codex":
+        env["CODEX_HOME"] = str(codex_home)
+    for alias in ("sample", "example-2_A"):
+        (codex_home / f"{alias}.config.toml").touch()
+    return env
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
+@pytest.mark.parametrize(
+    ("launcher", "arguments", "expected"),
+    [
+        ("cde", [], [".claude"]),
+        ("cde", ["--help"], [".claude", "--help"]),
+        ("cde", ["sample", "exec", "a prompt"], [".claude-sample", "exec", "a prompt"]),
+        ("cde", ["example-2_A"], [".claude-example-2_A"]),
+        ("cdx", [], [""]),
+        ("cdx", ["--help"], ["", "--help"]),
+        ("cdx", ["sample", "exec", "a prompt"], ["", "--profile=sample", "exec", "a prompt"]),
+        ("cdx", ["example-2_A"], ["", "--profile=example-2_A"]),
+    ],
+)
+def test_launchers(
+    tmp_path: Path,
+    launcher_environment: dict[str, str],
+    launcher: str,
+    arguments: list[str],
+    expected: list[str],
+) -> None:
+    env = launcher_environment
+    config_dir, *forwarded = expected
+    command = [str(adapter.SOURCE / "bin" / launcher), *arguments]
+    result = subprocess.run(command, env=env, check=True, capture_output=True, text=True)  # noqa: S603
+    assert result.stdout.splitlines() == [
+        str(tmp_path / config_dir) if config_dir else "",
+        *forwarded,
+    ]
+    assert not result.stderr
+    if launcher == "cde":
+        assert not (tmp_path / config_dir).exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
+@pytest.mark.parametrize("launcher", ["cde", "cdx"])
+@pytest.mark.parametrize("alias", ["", "../sample", "sample/name", "sample name"])
+def test_launchers_reject_invalid_aliases(
+    launcher_environment: dict[str, str], launcher: str, alias: str
+) -> None:
+    command = [str(adapter.SOURCE / "bin" / launcher), alias]
+    result = subprocess.run(  # noqa: S603
+        command, env=launcher_environment, check=False, capture_output=True, text=True
+    )
+    assert result.returncode == 1
+    assert "Usage:" in result.stderr
+    assert not result.stdout
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
+def test_cdx_requires_profile_file(tmp_path: Path, launcher_environment: dict[str, str]) -> None:
+    command = [str(adapter.SOURCE / "bin/cdx"), "missing"]
+    result = subprocess.run(  # noqa: S603
+        command, env=launcher_environment, check=False, capture_output=True, text=True
+    )
+    profile = Path(launcher_environment.get("CODEX_HOME", str(tmp_path / ".codex")))
+    profile /= "missing.config.toml"
+    assert result.returncode == 1
+    assert result.stderr == f"Codex profile file missing: {profile}\n"
+    assert not result.stdout
+    assert not profile.exists()
 
 
 @pytest.mark.parametrize("provider", ["claude", "codex"])

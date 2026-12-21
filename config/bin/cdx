@@ -1,0 +1,21 @@
+#!/bin/sh
+
+if [ "$#" -eq 0 ]; then
+    exec codex
+fi
+case "$1" in
+    -*) exec codex "$@" ;;
+    ''|*[!A-Za-z0-9_-]*)
+        printf '%s\n' 'Usage: cdx [account_alias] [codex arguments...]' >&2
+        exit 1
+        ;;
+esac
+
+profile=$1
+shift
+profile_file="${CODEX_HOME:-$HOME/.codex}/$profile.config.toml"
+if [ ! -f "$profile_file" ]; then
+    printf 'Codex profile file missing: %s\n' "$profile_file" >&2
+    exit 1
+fi
+exec codex --profile="$profile" "$@"

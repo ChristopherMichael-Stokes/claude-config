@@ -8,6 +8,7 @@
 import argparse
 import difflib
 import enum
+import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,6 +29,7 @@ MANAGED_ENTRIES = (
     "rules",
     "skills",
 )
+LAUNCHERS = {"claude": "cde", "codex": "cdx"}
 WINDOWS_PRIVILEGE_NOT_HELD = 1314
 WINDOWS_SYMLINK_HINT = (
     "Creating symlinks on Windows needs Developer Mode "
@@ -162,6 +164,12 @@ def main() -> int:
     parser.add_argument("--provider", choices=("all", "claude", "codex"), default="all")
     arguments = parser.parse_args()
     entries = []
+    if os.name == "posix":
+        entries.extend(
+            Entry(name, REPO_CONFIG_DIR / "bin" / name, Path.home() / ".local/bin" / name)
+            for provider, name in LAUNCHERS.items()
+            if arguments.provider in (provider, "all")
+        )
     if arguments.provider in ("claude", "all"):
         for directory in claude_config_dirs():
             entries.extend(managed_entries(directory))

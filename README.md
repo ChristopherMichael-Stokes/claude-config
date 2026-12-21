@@ -30,6 +30,58 @@ On each machine, [disable the other skills](https://developers.openai.com/codex/
 with `[[skills.config]]` entries in `~/.codex/config.toml`, then restart Codex.
 `make install` leaves these local settings unchanged.
 
+## Account launchers
+
+On POSIX systems, `make install` links `cde` and `cdx` into `~/.local/bin`.
+Keep that directory on your `PATH`.
+
+- `cde` uses `~/.claude`. `cde <name>` uses `~/.claude-<name>`. Sign in on first use
+  so Claude creates the profile configuration.
+  Run `make install PROVIDER=claude` afterwards to link the shared configuration.
+- `cdx` uses your normal Codex login and settings. `cdx <name>` selects a local
+  [Codex profile](https://learn.chatgpt.com/docs/config-file/config-advanced#profiles)
+  from `$CODEX_HOME/<name>.config.toml` (default `~/.codex/<name>.config.toml`).
+  Create that file with your provider settings before launching it.
+
+The first argument selects a local profile unless it starts with `-`. Use letters,
+digits, underscores or hyphens in names. Options such as `cde --help` and `cdx --help`
+pass through to the default account.
+
+### Example Codex API profile on Linux
+
+On Linux with a Secret Service keyring such as GNOME Keyring, install
+[`secret-tool`](https://manpages.debian.org/trixie/libsecret-tools/secret-tool.1.en.html)
+(from the `libsecret-tools` package on Ubuntu). Enter the token at the password prompt.
+
+```sh
+secret-tool store --label='Codex API token' app codex profile api
+```
+
+Save the following as `api.config.toml` in `$CODEX_HOME` (default `~/.codex`).
+
+```toml
+model_provider = "api"
+model = "your-endpoints-model-id"
+
+[model_providers.api]
+name = "API endpoint"
+base_url = "https://your-endpoint.example/v1"
+wire_api = "responses"
+
+[model_providers.api.auth]
+command = "secret-tool"
+args = ["lookup", "app", "codex", "profile", "api"]
+```
+
+Set `base_url` to the endpoint's API base, which must serve the Responses API.
+Run `cdx api`. Codex reads the token directly from the keyring through
+[command-backed authentication](https://learn.chatgpt.com/docs/config-file/config-advanced#custom-model-providers).
+With another password manager, set `command` and `args` to its noninteractive
+lookup command that writes only the token to standard output.
+The alias is the filename prefix, so `cdx api exec "Review this change"` uses
+the same profile. Profiles share the Codex home, including local history
+and installed configuration.
+
 ## Workflow
 
 - Edit global standards in `config/CLAUDE.md` and role definitions in `config/agents/`.

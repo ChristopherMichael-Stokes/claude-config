@@ -1,0 +1,17 @@
+#!/bin/sh
+
+config_dir="$HOME/.claude"
+if [ "$#" -gt 0 ]; then
+    case "$1" in
+        -*) ;;
+        ''|*[!A-Za-z0-9_-]*)
+            printf '%s\n' 'Usage: cde [account_alias] [claude arguments...]' >&2
+            exit 1
+            ;;
+        *)
+            config_dir="$HOME/.claude-$1"
+            shift
+            ;;
+    esac
+fi
+CLAUDE_CONFIG_DIR="$config_dir" exec claude "$@"
