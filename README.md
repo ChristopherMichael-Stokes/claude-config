@@ -28,11 +28,30 @@ Open `/hooks` in Codex to review each new or changed hook before it can run.
 
 ### Codex skill defaults
 
-Keep all skills from this repo enabled. Among bundled and plugin skills, keep
-only `openai-docs` and `video-tool:video-understanding` enabled.
+Keep all skills from this repo and the bundled `openai-docs`, `review-agent` and
+`match-settings-to-the-task` skills. [Disable other bundled skills](https://developers.openai.com/codex/skills/)
+with individual `[[skills.config]]` entries in `~/.codex/config.toml`.
 
-On each machine, [disable the other skills](https://developers.openai.com/codex/skills/)
-with `[[skills.config]]` entries in `~/.codex/config.toml`, then restart Codex.
+Keep Video Understanding for reviewing recordings. Set [apps and plugins](https://developers.openai.com/codex/config-reference/)
+off by default in the same file so new ones stay off until explicitly enabled.
+The app provides the video tools and the plugin supplies `video-tool:video-understanding`.
+These settings survive changes to plugin version paths.
+
+```toml
+[apps._default]
+enabled = false
+
+[apps.connector_openai_video_tool]
+enabled = true
+
+[plugins._default]
+enabled = false
+
+[plugins."video-tool@openai-curated-remote"]
+enabled = true
+```
+
+Restart Codex and check `/skills` and `codex plugin list --json` on each machine.
 `make install` leaves these local settings unchanged.
 
 ## Account launchers
