@@ -1,10 +1,13 @@
 # claude-config
 
-Shared engineering standards, roles, skills and guards for Claude Code and Codex.
+This repo is where I try out engineering workflows for Claude Code and Codex.
+Both tools share [working standards](config/CLAUDE.md), [roles](config/agents/),
+[skills](#skills) and [hooks](#hooks). The [usage audit](#evaluate-a-workflow)
+helps identify where a workflow costs time or needs repeated intervention.
 
 ## Setup
 
-Install uv and Git. On Windows enable Developer Mode for symlinks and set
+Install Git, uv and Make. On Windows enable Developer Mode for symlinks and run
 `setx PYTHONUTF8 1`. The shell hooks assume a POSIX shell.
 
 ```sh
@@ -13,12 +16,14 @@ make install
 make status
 ```
 
-Use `PROVIDER=claude` or `PROVIDER=codex` to select one provider. Without make use
-`uv run sync.py install --provider codex`. The installer leaves existing files in place
-and reports conflicts. Run it again after adding a skill, role or Claude profile.
-Codex role files require the checkout and Codex home on the same filesystem.
-For roles linked to this checkout, installation replaces symbolic links (paths to files)
-with hard links (additional names for the same files).
+`make setup` installs the pre-commit hooks. `make install` checks for conflicts before
+linking either provider. `make status` reports missing links, conflicts and stale output.
+Run the installer again after adding a skill, role or Claude profile.
+
+To select one provider, use `make install PROVIDER=claude` or `make install PROVIDER=codex`.
+Without Make, use `uv run sync.py install --provider codex` for Codex.
+Codex roles use hard links, so the checkout and Codex home must share a filesystem.
+Installation converts existing role symlinks to this checkout into hard links.
 Open `/hooks` in Codex to review each new or changed hook before it can run.
 
 ### Codex skill defaults
@@ -82,18 +87,52 @@ The alias is the filename prefix, so `cdx api exec "Review this change"` uses
 the same profile. Profiles share the Codex home, including local history
 and installed configuration.
 
-## Workflow
+## Skills
 
-- Edit global standards in `config/CLAUDE.md` and role definitions in `config/agents/`.
-  Run `make build` after edits or pulling changes. Start fresh sessions to load instructions.
-- Keep project instructions in `AGENTS.md`. Add `@AGENTS.md` to the project's `CLAUDE.md`.
-- Ask for a handoff, switch tools in the same worktree and say “Continue from the handoff”.
-  The handoff skill records the prompt under the worktree's Git directory. Paste the returned
-  prompt if the directory is unwritable.
-- Run `make audit ARGS="--since 2026-12-01 --until 2026-12-07"` for separate local reports.
-  Use `make status` to inspect links and stale output, `make check` for lint and schema checks,
-  `make test` for the suite and `make eval` for offline provider checks.
-- `make update-hooks` updates pre-commit hooks older than seven days.
+| Task | Skill |
+|---|---|
+| Investigate a failure, reuse earlier findings and verify the fix against the original case | [debug-stack](config/skills/debug-stack/SKILL.md) |
+| Measure where time goes and check that optimisations preserve results | [profile-optimise](config/skills/profile-optimise/SKILL.md) |
+| Agree on the question and the views needed to answer it | [visual-review](config/skills/visual-review/SKILL.md) |
+| Order work by dependencies and resources, then wait for approval | [queue](config/skills/queue/SKILL.md) |
+| Carry out approved work while away and report by a deadline | [afk](config/skills/afk/SKILL.md) |
+| Resume work in another session or provider in the same worktree | [handoff](config/skills/handoff/SKILL.md) |
+| Prepare a command to pull results from a remote machine | [copy-off](config/skills/copy-off/SKILL.md) |
+| Inventory leftovers and recommend what to keep or remove | [tidy](config/skills/tidy/SKILL.md) |
+
+Ask to start a debug stack and optionally give it a deadline. The whole investigation
+shares that deadline unless you limit it to one branch. Each open question keeps a
+return test so another session can pick up where the investigation stopped.
+
+To switch tools, ask for a handoff, open the same worktree and say “Continue from the
+handoff”. The prompt lives in the worktree's Git directory. Paste the returned prompt
+if that directory is unwritable.
+
+## Evaluate a workflow
+
+Use comparable periods to look for changes in status requests, reply length or shell
+errors. The audit prints a separate report for each provider using inclusive local dates.
+
+```sh
+make audit ARGS="--since 2026-12-01 --until 2026-12-07"
+```
+
+The audit flags phrases associated with frustration. Check the underlying examples
+before attributing a change to a rule. See [how the audit counts events](ARCHITECTURE.md#usage-audit).
+
+## Change the configuration
+
+Edit shared sources under `config/`. Keep project instructions in the project's `AGENTS.md`
+and include `@AGENTS.md` in its `CLAUDE.md`. Run `make build` after edits or pulls and
+start fresh sessions to load the instructions. See [Architecture](ARCHITECTURE.md)
+for the provider-specific paths.
+
+| Command | Purpose |
+|---|---|
+| `make check` | Run formatting, lint, type and schema checks |
+| `make test` | Run the full test suite |
+| `make eval` | Build and run the offline provider tests |
+| `make update-hooks` | Update pre-commit hooks with a seven-day cooldown |
 
 ## Hooks
 
@@ -105,10 +144,12 @@ and installed configuration.
 - `guard_reply_length.py` sends a reply over 500 words (outside code blocks) back once to be
   shortened.
 
-## Gotchas
+## Local state
 
 - Restart sessions after editing `config/settings.json`. A running session keeps its old copy, and
   a setting changed inside it (e.g. `/effort`) writes that copy back over the repo edits.
 - Claude Code rewrites `settings.json` through the link, so diffs can show reordered keys.
-- Auto memory is off: all standing instructions live in `config/`.
-- Not synced: `~/.claude.json`, credentials, history, projects, plugins and `skills/synced/`.
+- Claude Code's automatic memory is off. Keep standing instructions in the shared or
+  project configuration.
+- Credentials, account metadata, history, projects, plugins and Claude's `skills/synced/`
+  contents stay local.

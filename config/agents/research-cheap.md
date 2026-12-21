@@ -1,9 +1,8 @@
 ---
 name: research-cheap
 description: >-
-  Cheap research tier. Use only when the user asks for it by name. Fits a known, concrete
-  target: locate a symbol, file, flag, config key, or a specific doc page, and report what is
-  there. Read-only; returns a report.
+  Use only when the user asks for this tier by name. Locate a specific symbol, file,
+  flag, configuration key or documentation page and report what it says. Read only.
 model: haiku
 disallowedTools: Edit, Write, NotebookEdit, Agent
 omitClaudeMd: true

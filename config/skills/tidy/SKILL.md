@@ -9,10 +9,9 @@ description: >-
 
 # Tidy
 
-Produce one table of leftovers with a recommendation per row. Deleting, moving and rewriting
-happen only for the rows the user approves afterwards. A remark from the user while the inventory
-runs ("don't need X either") sets that row's recommendation; it is not a pick, and nothing is
-deleted before the table is delivered.
+List each item and your recommendation in one table. Use comments during the inventory
+to refine recommendations. Delete, move or rewrite only the rows the user approves
+after seeing the table.
 
 ## Find the leftovers
 
@@ -63,4 +62,4 @@ Nothing else.
   tracked files with uncommitted changes are removed only when their row was approved.
 - Regenerate any docs index the project keeps, run the project's checks, and report what was
   removed and how much space it freed.
-- Follow the project's commit rules: commit only if the user has said to.
+- Commit only on explicit request and follow the project's commit rules.

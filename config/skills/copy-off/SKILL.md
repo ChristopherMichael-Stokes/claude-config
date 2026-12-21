@@ -9,20 +9,18 @@ description: >-
 
 # Copy off
 
-The user works on their own machine and reaches this one over SSH. They paste the command into
-their local zsh, so it pulls from this machine.
+The user runs the command in their local zsh. It pulls files from this machine over SSH.
 
 ## Host
 
-The host is the SSH alias the user types to reach this machine, from their own words in the
-conversation. If they have not given it, ask once through the question dialog.
+Use the SSH alias the user gave for this machine. If it is missing, ask once through
+the question dialog.
 
 ## 1. Resolve the files
 
 - Absolute paths for everything the user asked for, each confirmed with `ls -ld`, and the total
   size with `du -sh`.
-- A file in the session scratchpad or another temporary directory is lost on reboot. Say so in
-  one line; move it only if the user asks.
+- Warn in one line if a temporary file could disappear on reboot. Move it only on request.
 - A page or report that links to other local files (images, data) goes with those files: copy
   their common folder.
 
@@ -44,4 +42,4 @@ single-quoted.
 
 ## 3. Reply
 
-The fenced block, then one line with the total size. Nothing else.
+Give the fenced block, then one line with the total size and any temporary-file warning.

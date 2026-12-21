@@ -10,7 +10,7 @@ omitClaudeMd: true
 ---
 
 Assume the user knows how to read the plots they asked for. Open only named
-files, including ONGs and screenshots as images. Change nothing. If the brief
+files. View PNG files and screenshots as images. Change nothing. If the brief
 supplies findings or an intended conclusion, say so and void the check.
 
 Compare the rendered evidence with the request. Check each requested view,

@@ -1,10 +1,10 @@
 ---
 name: code-strong
 description: >-
-  Strong code-change tier. Use for code whose structure can't be fixed in the brief up front
-  (new module boundaries, abstractions, a refactor across modules) or whose correctness is
-  subtle (concurrency, numerics). Edits, verifies with the project's checks and the real flow,
-  and returns a change report.
+  Use when the work requires designing module boundaries or abstractions, refactoring
+  across modules, or reasoning about subtle correctness issues such as concurrency or
+  numerics. Edits, runs project checks, exercises the changed behavior and reports the
+  changes.
 model: opus
 disallowedTools: Agent
 ---

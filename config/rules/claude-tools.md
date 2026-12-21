@@ -1,9 +1,7 @@
 # Claude Code tools
 
-- Wait for a background job with Monitor (an until-loop on its log or
-  process), never `sleep N` followed by reading the log: Claude Code blocks
-  that form.
-- Files are created and changed with the Write and Edit tools, never a
-  heredoc or `python3 -` script that writes them: Claude Code's safety checks
-  read the file's content as a command and block it.
+- Use Monitor with an until-loop on the log or process to wait for a background
+  job. Claude Code blocks `sleep N` followed by reading the log.
+- Use Write and Edit to create and change files. Never use heredocs or `python3 -`
+  scripts for file writes. Claude Code can interpret their contents as commands.
 - Use `AskUserQuestion` for the question dialog.

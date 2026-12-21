@@ -1,16 +1,15 @@
 ---
 name: afk
 description: >-
-  Carry approved work on unattended for a time window the user gives (/afk 2h, "I'm afk for a
-  couple of hours"), using the time efficiently and ending with a report ready for their return.
-  Use when the user runs /afk, or says they are going afk or away and the work should carry on
-  without them.
+  Continue approved work while the user is away and have a report ready for their return.
+  Use when the user runs /afk or asks for work to continue unattended during a stated
+  window, such as /afk 2h or “I'm away for a couple of hours”.
 ---
 
 # Away from keyboard
 
-The user is gone until a stated time. Work done in that window counts; a turn that ends waiting
-for an answer idles the session until they return.
+The user is away until a stated time. If one item needs their input, continue with
+independent approved work.
 
 ## Start
 
@@ -36,9 +35,8 @@ for an answer idles the session until they return.
   the next item. Never pause unrelated work for it.
 - Technical and in-scope calls get made and logged with the alternative not taken, per the
   unattended rules in the global instructions.
-- Set no stop line of your own (a threshold, a tolerance, a pass bar). Run the approved steps
-  and report the numbers; an option is not rejected on a number you chose. Halt an item only on
-  a blocker.
+- Use only agreed thresholds, tolerances and acceptance criteria. Run the approved steps
+  and report the numbers. Within the timebox, halt an item only on a blocker.
 - A long run whose output the user judges by eye, and whose page they have not yet given a go,
   is parked at its slice preview, per the global instructions; the preview's path or link goes
   in the closing report.
@@ -56,9 +54,7 @@ for an answer idles the session until they return.
 - A subagent that stops early (usage limit, crash) leaves its edits recorded as unchecked, with
   what remains; finish them inside its item's timebox or park them.
 
-## Finish
-
-By the hard stop:
+## At the work cutoff
 
 - Nothing running unless the closing report names it with how to stop it; stop `caffeinate`.
 - The project's checks pass on the final tree; commits made if the user asked for them.

@@ -1,13 +1,21 @@
 # Architecture
 
-## Distribution by symlink
+## Distribution
 
-`sync.py` links each name in its `MANAGED_ENTRIES` from `config/` into every Claude config
-directory: `~/.claude`, plus each `~/.claude-*` directory holding a `.claude.json`. Claude Code
-writes that file into the directory named by `$CLAUDE_CONFIG_DIR` on first launch, so each account
-profile launched that way is found without being named here; a new profile is linked by running
-`make install` after its first launch. Claude Code then reads the repo files directly; there is no
-build or copy step, and a commit on one machine reaches another by pull plus `make install`.
+[sync.py](sync.py) manages both providers. `make build` renders Codex files.
+`make install` also checks destinations and creates missing links. Conflicts
+block linking across the selected providers. Machine-only entries stay local.
+`make status` checks generated content and links without changing them.
+
+On POSIX systems the installer also links [cde](config/bin/cde) and [cdx](config/bin/cdx)
+into `~/.local/bin`. See [account launchers](README.md#account-launchers) for usage.
+
+### Claude Code
+
+Claude reads the shared files directly through symlinks. The installer discovers
+`~/.claude` and each `~/.claude-*` directory containing `.claude.json`. Run
+`make install PROVIDER=claude` after first launching a new profile. The same
+`MANAGED_ENTRIES` mapping applies to every profile.
 
 ```text
 repo config/CLAUDE.md      <-  ~/.claude/CLAUDE.md       global instructions, every session
@@ -18,21 +26,25 @@ repo config/rules/         <-  ~/.claude/rules/          path-scoped rules
 repo config/hooks/         <-  ~/.claude/hooks/          hook scripts named in settings.json
 ```
 
-The installer checks all destinations before linking. Conflicts block installation.
-Machine-only entries stay local. Status reports missing links and diffs replaced files.
-
 ## Codex adapter
 
 `codex_adapter.py` renders ignored files in `.generated/codex/`. Global instructions combine
 `config/CLAUDE.md`, `providers/codex/instructions.md` and conditional notebook guidance.
 Claude loads its tool instructions from `config/rules/claude-tools.md` directly.
 
-Each role shares its description and body. Claude uses the model in frontmatter.
-Codex profiles share one routing policy. Use GPT-6 Luna for cheap and GPT-6.2 Sol for mid
-and reader, accepting possible API errors on cheap roles. Cheap uses high reasoning effort,
-mid and reader use medium, and strong and decide inherit the active model at high effort.
-Research, reader and decide run read-only. Tool availability and active
-delegation permissions can limit independent review.
+Both providers use the same role descriptions and bodies. Claude uses the model in
+each role's frontmatter. [codex_adapter.py](codex_adapter.py) selects the model and
+reasoning effort for all Codex profiles.
+
+| Roles | Model | Effort |
+|---|---|---|
+| `code-cheap`, `research-cheap` | GPT-6 Luna | High |
+| `code-mid`, `research-mid`, `reader` | GPT-6.2 Sol | Medium |
+| `code-strong`, `research-strong`, `decide` | Active model | High |
+
+Cheap roles require an explicit request and can fail if the API lacks Luna.
+Research roles, `reader` and `decide` run read-only. Tool availability and delegation
+permissions can limit independent review.
 
 Codex refuses symlinks when loading roles. Each `agents/*.toml` is a hard link refreshed
 by the build for the active Codex home.
@@ -44,43 +56,39 @@ rules cover direct commands only. Commands with global Git options can fall outs
 
 ## Instruction layers
 
-- `config/CLAUDE.md` holds the user's working preferences for all projects. Its "Who follows what"
-  section splits them between the top-level session and subagents.
-- `config/agents/` defines the subagent tiers it names: `code-*` edit, `research-*` read,
-  `decide` reviews, `reader` reads a results page or report as someone who has seen none of the
-  work. Each definition sets model and tools in frontmatter; where a definition and
-  `config/CLAUDE.md` disagree, the definition wins.
-- `config/skills/` packages procedures loaded on demand; `config/rules/` holds instructions scoped
-  by file glob (`paths:` frontmatter).
-- Repo-level `CLAUDE.md`, `AGENTS.md` and this file apply only to sessions working in this repo.
-- `config/settings.json` sets `autoMemoryEnabled` to false. Claude Code's auto memory is a set of
-  files per project and per config directory that a session writes on its own and loads at start;
-  with it off, a standing instruction exists only in `config/` and in a project's own instruction
-  files.
+- [Working standards](config/CLAUDE.md#who-follows-what) define which sections apply to
+  subagents. Project instructions override shared rules. A subagent's role and brief
+  govern its workflow and reporting.
+- [Roles](config/agents/) divide responsibilities. Code roles edit, research roles
+  investigate, `decide` reviews decisions and `reader` checks whether the evidence
+  answers the user's question without seeing the intended conclusion.
+- [Skills](README.md#skills) load on demand. Claude loads the [tool rules](config/rules/claude-tools.md)
+  generally and the [notebook rules](config/rules/notebooks.md) for matching paths.
+  Codex receives the notebook rules with an explicit file restriction.
+- The root [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) govern this checkout only.
+  [settings.json](config/settings.json) disables Claude Code's automatic memory.
 
 ## Reply length hook
 
-`config/settings.json` registers `guard_reply_length.py` as a Stop hook, which Claude Code runs
-when the top-level session is about to end its turn, with the reply text as JSON on stdin. A reply
-of more than 500 words outside fenced code blocks is answered with a `block` decision whose reason
-goes back to the session, which then writes a shorter reply or resends the long one opened by a
-line saying why it needs that length. The payload's `stop_hook_active` flag is true on that second
-attempt, and the hook then lets the reply through whatever its length.
-Subagent replies do not pass through Stop hooks.
+The [Stop hook](config/hooks/guard_reply_length.py) reads the top-level reply from JSON on
+standard input. Above 500 words outside fenced code blocks, it asks for a shorter reply
+or an opening line explaining the length. When `stop_hook_active` is true it allows the
+reply through. Subagent replies bypass the Stop hook.
 
 ## Usage audit
 
-Codex reports use `sessions/**/rollout-*.jsonl` under the active profile. Completed user
-messages and command executions take precedence over legacy events of the same kind per file.
-Task completion supplies final replies. Codex wake-ups cannot be distinguished reliably.
-Nested rollouts contribute only command metrics.
+[audit.py](audit.py) counts user prompts, phrases associated with frustration or status
+requests, turn-ending replies, reply length and shell calls. Subagents contribute command
+metrics only. [Audit tests](tests/test_audit.py) check that the word count and cap agree
+with the Stop hook.
 
-`audit.py` reads the session transcripts under `projects/` in every config directory that
-`sync.py` finds and prints one `metric | value` table for a date window: prompts typed, prompts
-matching a frustration pattern, turn-ending replies and their length against the reply cap,
-replies to background wake-ups, and Bash calls that failed on an unmatched glob. Its docstring
-defines each metric. Its reply word count and cap mirror the reply length hook's; a test asserts
-that the two agree.
+- Claude Code reports combine transcripts under `projects/` across the discovered
+  configuration directories. The audit distinguishes replies to background wake-ups.
+- Codex reports cover `sessions/**/rollout-*.jsonl` under the active Codex home.
+  Profiles sharing that home contribute to the same report. Completed user messages
+  and commands take precedence over legacy events of the same kind in each file.
+  Task completion supplies final replies. A zero wake-up count is inconclusive because
+  the audit cannot reliably identify Codex wake-ups.
 
 ## Bash guard hooks
 

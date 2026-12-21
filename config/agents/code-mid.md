@@ -1,10 +1,9 @@
 ---
 name: code-mid
 description: >-
-  Mid code-change tier, the default. Use for a change inside an agreed plan whose structure
-  (modules, public signatures and types, an exemplar to follow) the brief fixes: a feature or
-  fix within known modules, with its tests. Edits, verifies with the project's checks and the
-  real flow, and returns a change report.
+  Default tier for features, fixes and tests within an agreed plan. The brief specifies
+  the modules, public signatures, types and an example to follow. Edits, runs project
+  checks, exercises the changed behavior and reports the changes.
 model: sonnet
 disallowedTools: Agent
 ---

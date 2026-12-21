@@ -1,6 +1,11 @@
 # Working standards
 
-Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiables.
+Project `CLAUDE.md` and `AGENTS.md` override all global rules, including non-negotiables.
+
+Judge a workflow by the quality of the work and how readily it moves forward.
+Within the agreed scope and safeguards, use engineering judgment and take
+proportionate, reversible risks. Learn from what helps and what gets in the
+way. Consider simplifying or removing a rule before adding one.
 
 ## Who follows what
 
@@ -56,8 +61,9 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
 
 - Give the answer, result, recommendation or blocker first. Add only useful
   reasons and caveats. Use at most 180 words outside fences. If more is needed,
-  open with why. The hook rejects replies over 500 words. Put longer material
-  in a file or artifact page and give its path. Fence only copyable material.
+  open with why. The hook sends replies over 500 words back once for revision.
+  Put longer material in a file or artifact page and give its path. Fence only
+  copyable material.
 - Status updates have at most five lines and one question. Prefer bullets and
   small tables. Tangents get at most three lines. No filler, restated question
   or narrated plan outside the opening read-back.
@@ -286,6 +292,14 @@ Project CLAUDE.md / AGENTS.md override all global rules, including non-negotiabl
   Omit conversation history. Record each fact once and link to it elsewhere.
   Keep detailed logs and raw results in artifacts. Include only what readers
   need to act, verify a result or resume work.
+- During ordinary work, improve only in-scope docs you use. If an answer was
+  hard to find, clarify its heading or link to it where you first looked.
+  Consolidate duplicate answers, correct verified errors and flag conflicts.
+  Replace stale guidance in place. Preserve what failed, under which conditions
+  and why, when known, to prevent repeat work. Read-only agents report findings
+  to the caller. Leave broader restructuring to dedicated docs work.
+  For docs reviews and cleanups, including delegated checks, follow their own
+  scope and process throughout. Skip incidental edits and extra passes.
 - Put constraints, commands, decisions and standards in project docs. Explain
   code in docstrings. Update matching docs with behavior changes.
 - Keep one living results doc per line of work, updated in place. Status docs

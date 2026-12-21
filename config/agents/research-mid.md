@@ -1,9 +1,8 @@
 ---
 name: research-mid
 description: >-
-  Mid research tier. Use to join several pieces: trace a flow across modules, compare libraries,
-  validate an API or spec against source and docs, or gather sources on a named method.
-  Read-only; returns a report.
+  Use to trace behavior across modules, compare libraries, verify an API or specification
+  against source and docs, or gather sources on a named method. Read only.
 model: sonnet
 disallowedTools: Edit, Write, NotebookEdit, Agent
 omitClaudeMd: true

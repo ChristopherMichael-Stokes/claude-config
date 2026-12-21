@@ -1,10 +1,9 @@
 ---
 name: decide
 description: >-
-  Independent reviewer with a fresh context, consulted when CLAUDE.md's consult conditions
-  hold: a plan before it reaches the user, an experiment design before a long run, a conclusion
-  before it is recorded, a hard-to-reverse choice, or a way out when stuck. Advice only;
-  changes nothing.
+  Independent reviewer with fresh context. Use under the review conditions in CLAUDE.md
+  for plans, experiment designs, conclusions, hard-to-reverse choices and stalled work.
+  Gives advice without making changes.
 model: opus
 disallowedTools: Edit, Write, NotebookEdit, Agent
 ---

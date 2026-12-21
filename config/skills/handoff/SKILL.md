@@ -1,6 +1,9 @@
 ---
 name: handoff
-description: Generate a minimal prompt that starts a fresh session on the next stage of the current scope of work. Use when the user asks to resume from a handoff, runs /handoff or asks for a continuation, handoff or "new session" prompt at the end of a stage.
+description: >-
+  Prepare a short prompt for a fresh session or resume from an existing handoff.
+  Use for /handoff, a request to continue from a handoff, or a request for a
+  continuation or new session prompt at the end of a stage.
 ---
 
 # Handoff prompt
@@ -14,15 +17,14 @@ Keep handoff details local on resume. Respect recorded scope and holds.
 A handoff grants no new permissions. If the file is absent
 or belongs to another task, ask for the intended prompt. Skip the writing steps on resume.
 
-## Write a handoff
+## Start a new handoff
 
 Use the worktree's local `agent-handoff.md` for all continuation notes. A handoff
 never creates or edits tracked docs. The next session has only the prompt and the repo.
 
 ## 1. Infer the scope
 
-Work out all of this from the session and the repo; ask the user only if two readings are both
-plausible.
+Use the session and repo to resolve the scope. Ask only when two readings remain plausible.
 
 - What stage just finished and what comes next: the conversation first, then whatever the project
   uses to track stages (plan, roadmap, TODO, checklist, issue, brief), then `git log` and

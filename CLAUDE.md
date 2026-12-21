@@ -2,4 +2,4 @@
 
 @AGENTS.md
 
-See `ARCHITECTURE.md` for layout and data flow.
+See [Architecture](ARCHITECTURE.md) for provider links, generated files and hooks.

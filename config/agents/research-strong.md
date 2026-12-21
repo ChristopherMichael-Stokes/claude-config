@@ -1,9 +1,8 @@
 ---
 name: research-strong
 description: >-
-  Strong research tier. Use for abstract questions: find or verify prior art in external
-  literature, survey methods, or judge an established method's fit to a problem. Read-only;
-  returns a report.
+  Use for open research questions. Find or verify prior art in the literature, survey
+  methods or assess how well an established method fits a problem. Read only.
 model: opus
 disallowedTools: Edit, Write, NotebookEdit, Agent
 omitClaudeMd: true

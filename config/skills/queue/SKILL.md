@@ -1,21 +1,15 @@
 ---
 name: queue
 description: >-
-  Build and order a queue of work for a long unattended run (overnight, a day or more) so it makes
-  full use of the time, the machine and the 5-hour token windows: a dependency graph of machine
-  jobs and coding blocks that alternate, written into the project's plan and held for the user's
-  go. Use when the user runs /queue, asks to queue up or order work for while they are away, or
-  asks to reapply the queue ordering approach.
+  Plan a long unattended run by ordering machine jobs and coding work around dependencies,
+  available resources and five-hour token windows. Use for /queue, requests to order work
+  for time away or requests to reapply this approach. Hold the plan for approval.
 ---
 
 # Queue for an unattended run
 
-Two budgets limit a long run: the machine (one heavy job at a time) and tokens (5-hour usage
-windows). Coding and debugging spend tokens and leave the machine idle; long runs hold the machine
-and spend few tokens. A queue that alternates the two keeps both busy, and a usage-limit pause that
-falls during a long run costs no machine time.
-
-Building the queue starts nothing. The queue is held until the user gives the go.
+Alternate machine jobs with coding work so a long run can continue during a usage-limit
+pause. Write the queue into the project plan. Start nothing until the user gives the go.
 
 ## 1. Collect the items
 

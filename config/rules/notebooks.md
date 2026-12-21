@@ -5,6 +5,6 @@ paths:
 
 # Notebooks
 
-- Committed notebooks are for reproducibility: clean (no outputs) and runnable from their inputs.
-- Executed runs worth keeping are the record: saved to a gitignored `uncommitted/` dir beside
-  them under a timestamped name, with the outputs they wrote. Copy, never overwrite or move.
+- Commit only notebooks that run from their inputs and have all outputs cleared.
+- To preserve a run, copy the executed notebook under a timestamped name into the
+  adjacent, gitignored `uncommitted/` directory. Include its outputs. Never overwrite or move.

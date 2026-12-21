@@ -1,14 +1,18 @@
 ---
 name: profile-optimise
-description: Profile slow code and speed it up properly - baseline, sampling profile, fixes in order of share, outputs checked against the baseline, re-profile, record. Use whenever the user asks to optimise, speed up, profile, benchmark or find a bottleneck, asks why something is slow or memory-hungry, or mentions GPU offload, numba or JIT, batching, buffer reuse, caching, pipelining, TensorRT, data structures, algorithmic complexity or a better algorithm, even if they never say "profile". Use it before any performance change, including ones that look obvious.
+description: >-
+  Profile the workload, optimise measured bottlenecks and verify the outputs against
+  the baseline. Use before any performance change, including obvious ones. Use when
+  asked to optimise, speed up, profile, benchmark, find a bottleneck or explain time
+  or memory use. Also use for GPU offload, Numba, JIT, batching, buffer reuse, caching,
+  pipelining, TensorRT, data structures, algorithmic complexity or a better algorithm.
 ---
 
 # Profile, then optimise
 
-Guessing the hotspot costs more than measuring it: in a real pass the suspected hotspot (GPU
-rendering) was 3 % of the run and the real ones were repeated feature extraction (29 %) and a numpy
-channel mean (12 %). Work from measurements, change one thing at a time, and prove each change kept
-the results.
+Measure before choosing what to optimise. In one workload, GPU rendering took 3% of
+the run, repeated feature extraction 29% and a NumPy channel mean 12%. Change one
+thing at a time and verify the results after each change.
 
 ## 1. Fix the workload
 
@@ -19,18 +23,17 @@ the results.
 - Pin everything that moves: inputs, seeds, thread settings, caches, clocks, GPU state. Record the
   machine (cores, logical CPUs, GPU, library versions).
 
-## Cost model
+### Estimate the cost at full scale
 
-Write each stage's cost as count times unit cost from the baseline (for example 8 ms a render plus
-10 ms a descriptor, 18 ms a view) and predict any larger run from it before launching: 28,000 views
-predicted 9 minutes and measured 8.9. A miss of more than about 20 % means the cost is not linear
-(memory pressure, contention, a hidden stage) and the profile has not found it yet. Test the
-exact path on a tiny slice first, so a late-stage bug does not appear at the end of a long run.
+Estimate each stage's time by multiplying its count by the measured time per item.
+For example, rendering at 8 ms and descriptor computation at 10 ms total 18 ms per
+view. For 28,000 views that predicts 8.4 minutes against 8.9 minutes measured. If they
+differ by more than about 20%, check for memory pressure, contention or a missing
+stage before relying on the estimate. Test the exact path on a tiny slice first.
 
-Speed has two multiplying levers: fewer things (priors, hints, coarse-to-fine, caching) and cheaper
-things (GPU, batching, precision). Cutting the count usually gains more, and where it changes what is
-searched it needs the user's decision. Resource ceilings count as costs too: a run that peaks at
-10.9 of 12.3 GB of GPU memory will fail when scaled up, not slow down.
+Look for ways to reduce the count (caching, coarse-to-fine search) and the cost per
+item (batching, device choice, precision). Changes to what gets searched need the
+user's decision. Check memory headroom before scaling up.
 
 ## 2. Baseline
 
@@ -44,10 +47,9 @@ searched it needs the user's decision. Resource ceilings count as costs too: a r
 - Sample wall-clock time with a sampling profiler (py-spy at 50 Hz, `--native` when time hides in
   C or CUDA libraries). cProfile counts thread-lock waiting as work and misreads thread pools
   (ONNX Runtime showed 50 s of phantom waiting); the sampler is the reference.
-- Asynchronous GPU work lies to wall-clock timers: synchronise the stream before reading a timer,
-  or use the framework profiler (torch profiler, Nsight Systems, ONNX Runtime profiling) for kernels.
-  Watch GPU utilisation while the run goes: an idle GPU means the feed is starved, a saturated one
-  means the kernels are the limit.
+- Synchronise the GPU stream before reading a wall-clock timer, or use a kernel profiler
+  such as the PyTorch profiler, Nsight Systems or ONNX Runtime profiling. Watch GPU
+  utilisation during the run. Check for input stalls when idle and kernel costs when busy.
 - Sample peak RAM and GPU memory every few seconds into a file; memory is often the wall at scale.
 - Measure how the hot path scales: time it at n, 2n and 4n and read the exponent off the ratios.
   Two or four times the work taking four or sixteen times as long is a complexity problem, and
@@ -80,7 +82,7 @@ A change that alters behaviour (which candidates are verified, a smaller search,
 different outputs) is a decision for the user. Measure it, put the numbers in front of them, and do
 not adopt it silently.
 
-## Algorithms and data structures
+### Algorithms and data structures
 
 Choose these before tuning constants: a better complexity class outlasts any micro-optimisation, and
 changing the data structure often removes the hot loop altogether.

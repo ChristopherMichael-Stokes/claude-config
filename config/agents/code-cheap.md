@@ -1,10 +1,10 @@
 ---
 name: code-cheap
 description: >-
-  Cheap code-change tier. Use only when the user asks for it by name. Fits a change where an
-  existing pattern in the repo fixes the structure and the brief fixes the intent and
-  acceptance check: a rename across files, applying an agreed pattern, a change that copies an
-  existing exemplar. Edits, verifies with the project's checks, and returns a change report.
+  Use only when the user asks for this tier by name. Handles mechanical changes such as
+  renames across files or applying an existing pattern. The repo supplies the structure
+  and the brief specifies the intent and acceptance check. Edits, runs project checks
+  and reports the changes.
 model: haiku
 disallowedTools: Agent
 ---

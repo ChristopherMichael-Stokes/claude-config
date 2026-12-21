@@ -34,13 +34,13 @@ they have already said. Wait for agreement at each step before moving on.
 
 ## Before publishing
 
-Give `reader` the PNG itself or screenshots of each view and any report text,
-plus the agreed question, why it matters and the chosen format. Withhold findings and intended
+Give `reader` the PNG or screenshots of each view, any report text, the agreed
+question, why it matters and the chosen format. Withhold findings and intended
 conclusions. Fix blocking issues and repeat the check or surface the disagreement.
 
 ## Checking renders during the work
 
-A `research-mid` subagent reads the images, not the main thread: an image read in the main thread
-is resent every turn after. Its brief names the image paths and the criterion each is judged
-against, and asks for a per-image verdict (pass/fail, what is wrong, where in the image). The main
-thread reads an image itself only when a verdict is ambiguous or contradicts the metrics.
+Give `research-mid` the image paths and agreed criteria. Ask for a pass or fail
+for each image, identifying any defect and its location. To keep images out of
+later turns, inspect them in the main thread only when the verdict is ambiguous
+or contradicts the metrics.
