@@ -13,7 +13,7 @@ PROVIDER = ROOT / "providers" / "codex"
 OUTPUT = ROOT / ".generated" / "codex"
 EFFORT = {"cheap": "high", "mid": "medium", "strong": "high"}
 MODEL = {"cheap": "gpt-6-luna", "mid": "gpt-6.2-sol"}
-ROLES = {"reader": "mid", "decide": "strong"}
+ROLES = {"reader": "mid", "decide": "strong", "second-look": "strong"}
 
 
 def codex_home() -> Path:
@@ -49,10 +49,10 @@ def agent_toml(path: Path) -> str:
 
 
 def hooks_json() -> str:
-    """Use the same Bash and Stop contracts with checkout-local executable paths."""
+    """Use the same hook contracts with checkout-local executable paths."""
     settings = json.loads((SOURCE / "settings.json").read_text(encoding="utf-8"))
     events = {}
-    for event in ("PreToolUse", "Stop"):
+    for event in ("PreToolUse", "Stop", "SubagentStart"):
         groups = settings["hooks"][event]
         for group in groups:
             for hook in group["hooks"]:

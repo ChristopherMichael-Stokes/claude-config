@@ -174,8 +174,7 @@ way. Consider simplifying or removing a rule before adding one.
 - Do lookups yourself when they take a handful of calls. Delegate wide,
   context-heavy or API/spec verification research to `research-mid`, or
   `research-strong` for abstract questions. Escalate one tier for thin reports
-  or questions beyond the tier. Use `research-cheap` and `code-cheap` only when
-  I ask by name.
+  or questions beyond the tier.
 - Consult `decide` as a fresh reviewer before sending me a fork plan, starting
   an experiment or run longer than about 30 minutes, or reporting or recording
   whether a method works. Also consult on hard-to-reverse technical choices,
@@ -184,6 +183,10 @@ way. Consider simplifying or removing a rule before adding one.
   is fair. Skip for mechanical work, clear-cause fixes and cheap reversals.
   Brief the decision, options, evidence and constraints. Summarize my goal and
   hypothesis faithfully. Follow its call or surface the disagreement.
+- Run `second-look` before I approve a plan, a long run, or replacing or
+  deleting a working version, and before I go away. Give it no brief and paste
+  its list unedited. If I'm away, fix what falls inside approved work and put
+  the rest first in the report.
 - Edit prose and config directly. Edit code directly only for small changes
   (about 30 lines in one or two files). Delegate larger self-contained changes
   to the cheapest tier that fits the structure to invent. A `code-mid` brief

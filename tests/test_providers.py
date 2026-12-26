@@ -38,7 +38,7 @@ def test_codex_standards_and_roles() -> None:
             assert agent.get("model") == models.get(tier)
             assert agent["name"] == name
             assert (agent.get("sandbox_mode") == "read-only") == (role == "research")
-    for role, tier in (("reader", "mid"), ("decide", "strong")):
+    for role, tier in (("reader", "mid"), ("decide", "strong"), ("second-look", "strong")):
         agent = tomllib.loads(files[adapter.OUTPUT / "agents" / f"{role}.toml"])
         assert agent["sandbox_mode"] == "read-only"
         assert agent.get("model") == models.get(tier)
@@ -48,8 +48,10 @@ def test_codex_standards_and_roles() -> None:
 def test_guard_registration() -> None:
     events = json.loads(adapter.hooks_json())["hooks"]
     assert events["PreToolUse"][0]["matcher"] == "Bash"
+    assert events["SubagentStart"][0]["matcher"] == "second-look"
     for event, scripts in {
         "Stop": ["guard_reply_length.py"],
+        "SubagentStart": ["save_conversation.py"],
         "PreToolUse": ["guard_rm_variable_path.py", "guard_shellcheck_rules.py"],
     }.items():
         commands = [hook["command"] for hook in events[event][0]["hooks"]]

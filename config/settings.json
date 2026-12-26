@@ -48,6 +48,19 @@
           }
         ]
       }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "second-look",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/save_conversation.py\"",
+            "timeout": 60,
+            "statusMessage": "Saving the conversation for the second look"
+          }
+        ]
+      }
     ]
   },
   "enableWorkflows": true,

@@ -177,6 +177,8 @@ for the provider-specific paths.
   `find -o`) or SC2216 (pipe into `rm`).
 - `guard_reply_length.py` sends a reply far over the target length (outside code blocks) back once to
   be shortened.
+- `save_conversation.py` gives the `second-look` role a file holding what the user typed and the
+  latest part of the conversation.
 
 ## Local state
 

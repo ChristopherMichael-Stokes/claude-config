@@ -40,10 +40,10 @@ reasoning effort for all Codex profiles.
 |---|---|---|
 | `code-cheap`, `research-cheap` | GPT-6 Luna | High |
 | `code-mid`, `research-mid`, `reader` | GPT-6.2 Sol | Medium |
-| `code-strong`, `research-strong`, `decide` | Active model | High |
+| `code-strong`, `research-strong`, `decide`, `second-look` | Active model | High |
 
 Cheap roles require an explicit request and can fail if the API lacks Luna.
-Research roles, `reader` and `decide` run read-only. Tool availability and delegation
+Research roles, `reader`, `decide` and `second-look` run read-only. Tool availability and delegation
 permissions can limit independent review.
 
 Codex refuses symlinks when loading roles. Each `agents/*.toml` is a hard link refreshed
@@ -51,8 +51,9 @@ by the build for the active Codex home.
 Under `$CODEX_HOME` (default `~/.codex`), symlinks cover `AGENTS.md`,
 `hooks.json` and `rules/claude-config.rules`. Native settings, memory and credentials stay local.
 Personal skills link individually under `~/.agents/skills/`, excluding hidden and synced entries.
-The Bash and Stop events share the Claude scripts. Codex requires hook trust and its Git prefix
-rules cover direct commands only. Commands with global Git options can fall outside those rules.
+The Bash, Stop and SubagentStart events share the Claude scripts. Codex requires hook trust and
+its Git prefix rules cover direct commands only. Commands with global Git options can fall outside
+those rules.
 
 ## Instruction layers
 
@@ -75,6 +76,14 @@ standard input. Above its word cap outside fenced code blocks, it asks for a sho
 or an opening line explaining the length. The request names the target length and
 leaves the cap out, so agents aim for the target. When `stop_hook_active` is true it allows the
 reply through. Subagent replies bypass the Stop hook.
+
+## Conversation hook
+
+The [SubagentStart hook](config/hooks/save_conversation.py) runs when the `second-look` role
+starts. It reads the session transcript, writes what the user typed and the latest 4,500 words of
+dialogue to a temporary file, and passes the role its path. The role judges the conversation
+itself, so the calling agent cannot leave anything out. The hook reads both providers' transcript
+formats and fails when it finds no typed message.
 
 ## Workspace storage
 
