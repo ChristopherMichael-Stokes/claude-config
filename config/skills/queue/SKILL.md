@@ -47,11 +47,10 @@ for a machine job the hardware it holds and the disk it writes.
 ## 4. Pace it
 
 - Machine jobs and coding blocks alternate: machine job, coding block, machine job.
-- While a machine job runs, parallel work is limited to small prep for the next machine job (its
-  brief, inputs, downloads, a slice check), to stay inside the token window.
-- Each coding block ends by launching the next machine job, so the machine is busy if the token
-  limit is hit.
-- One heavy job at a time; GPU jobs never overlap.
+- Use waiting time for reading, coding, review and planning. Judge preparation, downloads
+  and slice checks by the same runtime and resource demands as other jobs.
+- Submit each independent heavy job to Pueue's shared `heavy` group when its inputs are ready.
+  Allow for time behind other sessions' jobs when estimating the finish. GPU jobs never overlap.
 - A long machine job gets the slice check from the global instructions inside the coding block
   before it.
 

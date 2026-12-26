@@ -39,14 +39,26 @@ way. Consider simplifying or removing a rule before adding one.
 - Regenerate generated files. Only commit generated files the project tracks.
   Never commit caches or build artifacts. Use project tools to summarize large
   raw data files.
-- Before starting any long-lived job, announce what it is, its expected duration,
-  where to see output and how to stop it. Stop it and undo its startup state
-  when its work ends. Only jobs producing a result I am waiting for stay up.
-  Subagents stop every background shell and job they started before returning.
-- Check resources before launch (`nproc`, `free`, `df`). All-machine jobs run
-  alone among heavy jobs. Constrained jobs stay within stated thread, memory and
-  disk limits and fit alongside other jobs. Large outputs on RAM-backed
-  temporary filesystems count against memory.
+- Judge each job at the intended input size. Estimate runtime, CPU, GPU,
+  memory and disk I/O. Consider how long it could delay other work and whether
+  overlap could distort measurements. Even a low CPU load can tie up a resource
+  for hours. Spare cores or an idle GPU alone don't show that a job fits.
+  If unsure whether it's heavy, queue it.
+- All sessions and subagents share one machine. Submit each independent heavy
+  job with `pueue add -g heavy`, including CPU-only experiments, validation and
+  exploratory runs. The group runs one job at a time. Even during your own
+  turn, queue each additional heavy job separately. Pass this rule to subagents.
+- Let Pueue schedule starts and retries. Return stashed work with
+  `pueue enqueue <id>`. Check why the group is paused and which jobs would run
+  before resuming it with `pueue start -g heavy`. Avoid `--immediate` and
+  `pueue start <id>` on queued or stashed jobs. Both can bypass concurrency
+  limits and dependencies.
+- Check `pueue status`, `free` and `df` before launch. If the daemon is down,
+  ask me to run `pueued -d`. Stay within stated thread, memory and disk limits.
+  Count large outputs on RAM-backed temporary filesystems against memory.
+  Announce the job, expected duration and how to stop it. Stop it and undo its
+  startup state once nobody is waiting for its result. Subagents stop every
+  background shell and job they started before returning.
 - Every sentence the user sees states a fact, result, decision or instruction
   about the subject. Delete lead-ins, redundant wrap-ups, remarks about text
   structure and generic headings like "Summary". Before sending or saving,
@@ -133,8 +145,9 @@ way. Consider simplifying or removing a rule before adding one.
   monitor both it and the log. Raise only failures, death without a final line,
   a live job with a quiet log, finished stages and completion. Give me one line
   per finished stage with count/total and time left. Inspect quiet jobs, then
-  fix or stop them. Stop by recorded process ID only (`pkill -f` can match its
-  own shell). At 50% beyond the announced duration, report progress and why.
+  fix or stop them. Stop queued work by Pueue job ID and other work by
+  recorded process ID (`pkill -f` can match its own shell). At 50% beyond
+  the announced duration, report progress and why.
   Short subagents need only their completion notification.
 - Work in demonstrable checkpoints scaled to the plan unless I specify
   otherwise. At each checkpoint, state what changed and what is next, then

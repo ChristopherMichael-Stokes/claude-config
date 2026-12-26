@@ -44,9 +44,10 @@ independent approved work.
   alternative; the refused option goes in the closing report as the user's call.
 - Make no commits until every item is done: `git commit` asks for permission and stalls the
   session. Commit at the end, one commit per item, only when the user asked for commits.
-- Keep the machine busy. Long runs go to the background with a log and a monitor. Docs,
-  comparison scripts, review of agent diffs and the next item's preparation happen while they
-  run. Two jobs whose timings matter never run at once.
+- Monitor queued jobs and their logs. While waiting, read, write code or docs, review changes
+  and plan the next item. Writing a comparison script can happen alongside a run. Running it
+  on the full input is a separate job. Apply the shared Pueue rule to it and to subagent work.
+  Two jobs whose timings matter never run at once.
 - At an item's timebox: stop it, record where it stands and how to resume in the project's status
   or results doc, and move on.
 - After each item, update the status doc and run `date`. A usage limit or crash then loses
