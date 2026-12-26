@@ -133,9 +133,9 @@ changing the data structure often removes the hot loop altogether.
 
 ## 6. Record
 
-Update the results doc in place. Include the workload and machine, profile shares, before and
-after timings per change, output differences, rejected changes and reasons, and gaps in coverage.
-Link to raw profiles and reproduction commands. Point status and decisions to these results.
+Put the workload and machine, profile shares, before and after timings per change, output
+differences, gaps in coverage and reproduction commands in the part's `lab-notes.md`. Once the user
+says the work is settled, `decisions.md` gets the gain, what was rejected and why.
 
 ## Traps
 

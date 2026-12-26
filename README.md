@@ -118,6 +118,7 @@ and installed configuration.
 | Resume work in another session or provider in the same worktree | [handoff](config/skills/handoff/SKILL.md) |
 | Prepare a command to pull results from a remote machine | [copy-off](config/skills/copy-off/SKILL.md) |
 | Inventory leftovers and recommend what to keep or remove | [tidy](config/skills/tidy/SKILL.md) |
+| Turn the working notes of a settled part into its lasting docs | [settle-docs](config/skills/settle-docs/SKILL.md) |
 
 Ask to start a debug stack and optionally give it a deadline. The whole investigation
 shares that deadline unless you limit it to one branch. Each open question keeps a

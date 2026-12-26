@@ -49,8 +49,8 @@ independent approved work.
   and plan the next item. Writing a comparison script can happen alongside a run. Running it
   on the full input is a separate job. Apply the shared Pueue rule to it and to subagent work.
   Two jobs whose timings matter never run at once.
-- At an item's timebox: stop it, record where it stands and how to resume in the project's status
-  or results doc, and move on.
+- At an item's timebox: stop it, record where it stands and how to resume in the part's `status.md`,
+  and move on.
 - After each item, update the status doc and run `date`. A usage limit or crash then loses
   nothing, and the clock decides whether the next item fits before the hard stop.
 - A subagent that stops early (usage limit, crash) leaves its edits recorded as unchecked, with
@@ -60,7 +60,7 @@ independent approved work.
 
 - Nothing running unless the closing report names it with how to stop it; stop `caffeinate`.
 - The project's checks pass on the final tree; commits made if the user asked for them.
-- Update each fact once in the relevant project doc. Link to evidence from status.
+- Update each fact once in the relevant project doc.
 
 The closing report is a file in the session scratchpad; the docs already hold the state it
 reports:

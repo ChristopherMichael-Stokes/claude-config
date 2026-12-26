@@ -330,23 +330,28 @@ way. Consider simplifying or removing a rule before adding one.
 
 ## Docs
 
-- Preserve decisions and their reasons, constraints, reproducible evidence
-  and unresolved questions. Paraphrase by default. Quote me only on request.
-  Omit conversation history. Record each fact once and link to it elsewhere.
-  Keep detailed logs and raw results in artifacts. Include only what readers
-  need to act, verify a result or resume work.
-- During ordinary work, improve only in-scope docs you use. If an answer was
-  hard to find, clarify its heading or link to it where you first looked.
-  Consolidate duplicate answers, correct verified errors and flag conflicts.
-  Replace stale guidance in place. Preserve what failed, under which conditions
-  and why, when known, to prevent repeat work. Read-only agents report findings
-  to the caller. Leave broader restructuring to dedicated docs work.
-  For docs reviews and cleanups, including delegated checks, follow their own
-  scope and process throughout. Skip incidental edits and extra passes.
-- Put constraints, commands, decisions and standards in project docs. Explain
-  code in docstrings. Update matching docs with behavior changes.
-- Keep one living results doc per line of work, updated in place. Status docs
-  hold current state in about 40 lines. A session brief takes at most three reads.
+- Lasting docs describe the system and the decisions that led to it. They and
+  the code never mention lab notes, runs or process. Raw results and logs stay
+  outside Git.
+- Each line of work has a folder of agent docs. A part with its own questions
+  gets a subfolder laid out the same way. The parent keeps only what spans its
+  parts.
+  - `decisions.md`: each question, its answer, the numbers that decided it,
+    untested conditions and what not to repeat. Replace an answer when it
+    changes. Never add a dated section.
+  - `status.md`: work in flight, in about 40 lines. The goal, approvals and
+    holds, where it stands, open questions and the next step.
+  - `lab-notes.md`: working measurements, failures and uncertainty. Not settled,
+    so check anything here before relying on it.
+- When a part's goal is answered, or work moves to another part, ask me whether
+  it is settled. If I say yes, run `settle-docs` on it.
+- Before starting work, find the part in the docs index and read its files.
+  Head each entry with the question someone would search for. Merge
+  duplicates, correct verified errors and flag conflicts.
+- Put constraints, commands and standards in project docs. Explain code in
+  docstrings. Update matching docs with behavior changes.
+- Paraphrase me unless I ask for a quote. Read-only agents report docs problems
+  to the caller.
 
 ## Git
 

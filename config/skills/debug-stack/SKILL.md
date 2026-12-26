@@ -11,7 +11,7 @@ description: >-
 ## Start or resume
 
 Find the investigation in the project's plans and results. Reuse its stack or create
-one in the plan or status doc. If the stack lives elsewhere, link it there. Give the
+one in the part's `status.md`. If the stack lives elsewhere, link it there. Give the
 user its path. On resume, including after context loss, check the stack and its evidence
 against the current code, inputs and running work. Preserve earlier answers across
 changes of direction. A fresh stack grants no new approval.
@@ -96,16 +96,16 @@ again. Put unrelated findings in the backlog. Update the stack before starting w
 - For a confirmed defect within scope, capture the failing case, fix the cause and show
   the same case passing. Add regression coverage and exercise the changed path. Reuse
   unchanged checks, broaden at integration and run required project checks before closing.
-- Keep the experiment card, measurements, failures and uncertainty in the linked results
-  doc. Follow the usual experiment, review and long-run rules. Keep acceptance criteria fixed.
+- Keep the experiment card, measurements, failures and uncertainty in the part's
+  `lab-notes.md`. Follow the usual experiment, review and long-run rules. Keep acceptance criteria fixed.
 
 ## Return after each result
 
-Before the next test, update the project's existing results doc so a fresh session can
-find the work without this stack. Use a searchable heading naming the component and
-question. Keep the conditions, outcome (including failures), remaining gap and what
-would justify revisiting it together. Update the same entry on return. Link to it in
-one line below the stack table.
+Before the next test, update the part's `lab-notes.md` so a fresh session can find the
+work without this stack. Use a searchable heading naming the component and question.
+Keep the conditions, outcome (including failures), remaining gap and what would justify
+revisiting it together. Update the same entry on return. Link to it in one line below
+the stack table. `decisions.md` changes only when the user says a question is settled.
 
 - **Child answered, including a refuted cause** — pop the last row and restore its parent as
   **TOP**. Apply the saved return test immediately, using existing evidence where valid.
