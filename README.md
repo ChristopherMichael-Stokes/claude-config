@@ -119,6 +119,7 @@ and installed configuration.
 | Prepare a command to pull results from a remote machine | [copy-off](config/skills/copy-off/SKILL.md) |
 | Inventory leftovers and recommend what to keep or remove | [tidy](config/skills/tidy/SKILL.md) |
 | Turn the working notes of a settled part into its lasting docs | [settle-docs](config/skills/settle-docs/SKILL.md) |
+| Judge a scoped piece of work from scratch against its goal, only when typed | [fresh-review](config/skills/fresh-review/SKILL.md) |
 
 Ask to start a debug stack and optionally give it a deadline. The whole investigation
 shares that deadline unless you limit it to one branch. Each open question keeps a
