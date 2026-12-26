@@ -57,10 +57,16 @@ for a machine job the hardware it holds and the disk it writes.
 
 ## 5. Plan for disk
 
-- Estimate each machine job's disk use; check free space against the queue's total.
-- When free space is short, run the tidy skill before the go.
-- Working rules for the run: free space checked before each batch; each run's workspace copies
-  deleted once its result is written.
+- Estimate each machine job's disk use. Check the queue's total against available space
+  on the output filesystem and recheck before each batch.
+- With `TIDY_WORKSPACE_ROOT` set, follow the [workspace guide](../tidy/workspace.md).
+  Record input dependencies in the plan. Keep workspace names, paths and holds
+  local. Include the last consumer in the done-by estimate. On the go, place
+  holds before enqueueing.
+  Use `run --need-bytes` inside the queued job for the batch check at launch.
+  Keep holds through pauses and retries.
+- When space is short, review finished scratch first. Limit size checks to named
+  candidates. Release inputs after their last use. Deletion still needs approval.
 
 ## 6. Write it down
 

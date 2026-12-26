@@ -1,21 +1,30 @@
 #!/bin/sh
 
-if [ "$#" -eq 0 ]; then
-    exec codex
+if [ "$#" -gt 0 ]; then
+    case "$1" in
+        -*) ;;
+        ''|*[!A-Za-z0-9_-]*)
+            printf '%s\n' 'Usage: cdx [account_alias] [codex arguments...]' >&2
+            exit 1
+            ;;
+        *)
+            profile_file="${CODEX_HOME:-$HOME/.codex}/$1.config.toml"
+            if [ ! -f "$profile_file" ]; then
+                printf 'Codex profile file missing: %s\n' "$profile_file" >&2
+                exit 1
+            fi
+            profile=$1
+            shift
+            set -- "--profile=$profile" "$@"
+            ;;
+    esac
 fi
-case "$1" in
-    -*) exec codex "$@" ;;
-    ''|*[!A-Za-z0-9_-]*)
-        printf '%s\n' 'Usage: cdx [account_alias] [codex arguments...]' >&2
-        exit 1
-        ;;
-esac
-
-profile=$1
-shift
-profile_file="${CODEX_HOME:-$HOME/.codex}/$profile.config.toml"
-if [ ! -f "$profile_file" ]; then
-    printf 'Codex profile file missing: %s\n' "$profile_file" >&2
-    exit 1
-fi
-exec codex --profile="$profile" "$@"
+for arg do
+    case "$arg" in
+        --) break ;;
+        -h|--help|-V|--version) exec codex "$@" ;;
+    esac
+done
+TIDY_WORKSPACE_ROOT=$(uv run --no-config --script "$HOME/.agents/skills/tidy/workspace.py" launch-root) || exit $?
+export TIDY_WORKSPACE_ROOT
+exec codex --add-dir="$TIDY_WORKSPACE_ROOT" "$@"

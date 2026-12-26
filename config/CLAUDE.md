@@ -23,8 +23,13 @@ way. Consider simplifying or removing a rule before adding one.
   suggest or prompt for commits.
 - Ask before deleting untracked files or directories or modified tracked files.
   You may delete unchanged tracked files and files you created this session.
-  Use the session scratchpad or `mktemp -d` for scratch. Name every deletion
-  target literally, with no variables, globs or loops in `rm`.
+  Name every deletion target literally, with no variables, globs or loops in `rm`.
+- When `TIDY_WORKSPACE_ROOT` is set, route investigation scratch and outputs
+  through the tidy skill's `workspace.md`. To save tokens and wall time, reuse
+  one workspace across sessions, check space once per batch and keep routine
+  output brief. Protect queued inputs. Avoid per-file calls and broad scans.
+  Keep the tool, its commands and local paths out of other repos' tracked files.
+  Otherwise use the session scratchpad or `mktemp -d` for scratch.
 - Never guess a path, CLI arguments or an API. Check source, `--help`, or a
   research subagent's verified report, or ask.
 - Fail loudly. No guards that silently skip the real command, swallowed exit

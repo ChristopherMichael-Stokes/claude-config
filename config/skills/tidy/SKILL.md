@@ -13,6 +13,15 @@ List each item and your recommendation in one table. Use comments during the inv
 to refine recommendations. Delete, move or rewrite only the rows the user approves
 after seeing the table.
 
+## Check managed storage
+
+With `TIDY_WORKSPACE_ROOT` set, use [workspace status](workspace.md). For a space
+check, report availability, overdue work and finished or retired scratch. Stop
+there unless an inventory or cleanup is requested. For suspected abandoned work,
+use `status --overdue` and check the listed projects' plans, code and consumers.
+Keep open work, holds, unresolved runs and retained evidence. Investigate missing
+or replaced paths before touching them. Review finished scratch for unique evidence.
+
 ## Find the leftovers
 
 - Uncommitted and untracked files: `git status --short`, plus the ignored directories the
@@ -23,7 +32,9 @@ after seeing the table.
 - Docs for agents: files no index links to, files describing work that is finished or
   rejected, and several files covering the same thing.
 - Processes this work started that are still running, and the ports they hold.
-- Sizes come from `du`; never open large data files to judge them.
+- Use filesystem counters for free space. Use `du` only for the individual items
+  needing a size. Avoid walking a whole managed root. Never open large data files
+  to judge them.
 
 ## Classify each item
 
@@ -49,6 +60,7 @@ Work out the status from the project's tracker, decision log and `git log`, not 
 
 Write one table to a file in the session scratchpad: path, what it is, size, status,
 recommendation, cost to regenerate. Largest first.
+For finished managed scratch, show the current and proposed retired paths in the row.
 
 The reply stays inside the reply cap: the file's full path, the total size the delete rows would
 free, and each row that is not a keep as one line (path, size, recommendation), largest first.
@@ -58,6 +70,9 @@ Nothing else.
 
 - Lift results out before deleting anything that holds them, then delete only the approved
   rows.
+- After approval to move managed scratch, use `retire` and recheck status. Delete
+  only the literal retired path with its own deletion approval. Retirement alone
+  frees no space.
 - Tracked files with no uncommitted changes can be removed with `git rm`. Untracked files and
   tracked files with uncommitted changes are removed only when their row was approved.
 - Regenerate any docs index the project keeps, run the project's checks, and report what was

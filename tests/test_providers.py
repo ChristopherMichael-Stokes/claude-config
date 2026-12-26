@@ -2,14 +2,21 @@
 
 import json
 import os
+import shutil
+import stat
 import subprocess
+import sys
 import tomllib
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 
 import codex_adapter as adapter
 import sync
+
+ROOT_ENV = "TIDY_WORKSPACE_ROOT"
+DEFAULT_ROOT = ".tidy-workspaces"
 
 
 def test_codex_standards_and_roles() -> None:
@@ -105,11 +112,20 @@ def test_install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.fixture(params=(".codex", "custom codex"))
 def launcher_environment(tmp_path: Path, request: pytest.FixtureRequest) -> dict[str, str]:
     """Provide isolated CLI executables that expose their environment and arguments."""
+    (tmp_path / ".claude").mkdir()
+    (tmp_path / ".claude/skills").symlink_to(adapter.SOURCE / "skills")
+    (tmp_path / ".agents/skills").mkdir(parents=True)
+    (tmp_path / ".agents/skills/tidy").symlink_to(adapter.SOURCE / "skills/tidy")
+    uv = shutil.which("uv")
+    assert uv
+    (tmp_path / "uv").symlink_to(uv)
     for program in ("claude", "codex"):
         executable = tmp_path / program
-        executable.write_text('#!/bin/sh\nprintf "%s\\n" "$CLAUDE_CONFIG_DIR" "$@"\n')
+        executable.write_text(
+            '#!/bin/sh\nprintf "%s\\n" "$CLAUDE_CONFIG_DIR" "$TIDY_WORKSPACE_ROOT" "$@"\n'
+        )
         executable.chmod(0o755)
-    env = {"HOME": str(tmp_path), "PATH": str(tmp_path)}
+    env = {"HOME": str(tmp_path), "PATH": str(tmp_path), "UV_PYTHON": sys.executable}
     codex_home = tmp_path / request.param
     codex_home.mkdir()
     if request.param != ".codex":
@@ -124,12 +140,17 @@ def launcher_environment(tmp_path: Path, request: pytest.FixtureRequest) -> dict
     ("launcher", "arguments", "expected"),
     [
         ("cde", [], [".claude"]),
-        ("cde", ["--help"], [".claude", "--help"]),
         ("cde", ["sample", "exec", "a prompt"], [".claude-sample", "exec", "a prompt"]),
+        ("cde", ["sample", "a prompt"], [".claude-sample", "a prompt"]),
+        ("cde", ["--", "--help"], [".claude", "--", "--help"]),
+        ("cde", ["--add-dir", "another dir"], [".claude", "--add-dir", "another dir"]),
         ("cde", ["example-2_A"], [".claude-example-2_A"]),
         ("cdx", [], [""]),
-        ("cdx", ["--help"], ["", "--help"]),
         ("cdx", ["sample", "exec", "a prompt"], ["", "--profile=sample", "exec", "a prompt"]),
+        ("cdx", ["sample", "resume", "--last"], ["", "--profile=sample", "resume", "--last"]),
+        ("cdx", ["--", "--version"], ["", "--", "--version"]),
+        ("cdx", ["--add-dir=another dir"], ["", "--add-dir=another dir"]),
+        ("cdx", ["--sandbox", "read-only"], ["", "--sandbox", "read-only"]),
         ("cdx", ["example-2_A"], ["", "--profile=example-2_A"]),
     ],
 )
@@ -144,13 +165,110 @@ def test_launchers(
     config_dir, *forwarded = expected
     command = [str(adapter.SOURCE / "bin" / launcher), *arguments]
     result = subprocess.run(command, env=env, check=True, capture_output=True, text=True)  # noqa: S603
+    root = tmp_path / DEFAULT_ROOT
     assert result.stdout.splitlines() == [
         str(tmp_path / config_dir) if config_dir else "",
+        str(root),
+        f"--add-dir={root}",
         *forwarded,
     ]
     assert not result.stderr
-    if launcher == "cde":
+    if launcher == "cde" and config_dir != ".claude":
         assert not (tmp_path / config_dir).exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
+@pytest.mark.parametrize(
+    ("launcher", "arguments", "forwarded"),
+    [
+        ("cde", ["--help"], ["--help"]),
+        ("cde", ["sample", "-v"], ["-v"]),
+        ("cde", ["--version"], ["--version"]),
+        ("cdx", ["--help"], ["--help"]),
+        ("cdx", ["-V"], ["-V"]),
+        ("cdx", ["sample", "exec", "-h"], ["--profile=sample", "exec", "-h"]),
+        ("cdx", ["--version"], ["--version"]),
+    ],
+)
+def test_launcher_information_skips_setup(
+    tmp_path: Path,
+    launcher_environment: dict[str, str],
+    launcher: str,
+    arguments: list[str],
+    forwarded: list[str],
+) -> None:
+    command = [str(adapter.SOURCE / "bin" / launcher), *arguments]
+    result = subprocess.run(  # noqa: S603
+        command, env=launcher_environment, capture_output=True, text=True, check=True
+    )
+    assert result.stdout.splitlines()[1:] == ["", *forwarded]
+    assert not result.stderr
+    assert not (tmp_path / DEFAULT_ROOT).exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
+def test_launchers_share_one_private_registry_across_projects(
+    tmp_path: Path, launcher_environment: dict[str, str]
+) -> None:
+    root = tmp_path / DEFAULT_ROOT
+    database = root / ".workspace.sqlite3"
+
+    def launch(launcher: str) -> None:
+        result = subprocess.run(  # noqa: S603
+            [str(adapter.SOURCE / "bin" / launcher)],
+            env=launcher_environment,
+            cwd=tmp_path / launcher,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert result.stdout.splitlines()[1:] == [str(root), f"--add-dir={root}"]
+        assert not result.stderr
+
+    launchers = ["cde", "cdx"]
+    for name in launchers:
+        (tmp_path / name).mkdir()
+    with ThreadPoolExecutor() as pool:
+        list(pool.map(launch, launchers))
+    assert stat.S_IMODE(root.stat().st_mode) == stat.S_IRWXU
+    assert stat.S_IMODE(database.stat().st_mode) == stat.S_IRUSR | stat.S_IWUSR
+    initial = database.stat().st_ino
+    launch("cdx")
+    assert database.stat().st_ino == initial
+    custom = tmp_path / "private space ?#"
+    tool = adapter.SOURCE / "skills/tidy/workspace.py"
+    subprocess.run(  # noqa: S603
+        [sys.executable, str(tool), "--root", str(custom), "init"], check=True
+    )
+    launcher_environment[ROOT_ENV] = str(custom)
+    root = custom
+    for name in launchers:
+        launch(name)
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
+@pytest.mark.parametrize("launcher", ["cde", "cdx"])
+def test_launchers_never_grant_an_unregistered_root(
+    tmp_path: Path, launcher_environment: dict[str, str], launcher: str
+) -> None:
+    command = [str(adapter.SOURCE / "bin" / launcher)]
+    custom = tmp_path / "missing"
+    default = tmp_path / DEFAULT_ROOT
+    env = {**launcher_environment, ROOT_ENV: str(custom)}
+    result = subprocess.run(command, env=env, capture_output=True, text=True, check=False)  # noqa: S603
+    assert result.returncode != 0
+    assert str(custom) in result.stderr
+    assert not result.stdout
+    assert not custom.exists()
+    assert not default.exists()
+    default.mkdir()
+    result = subprocess.run(  # noqa: S603
+        command, env=launcher_environment, capture_output=True, text=True, check=False
+    )
+    assert result.returncode != 0
+    assert str(default) in result.stderr
+    assert not result.stdout
+    assert not list(default.iterdir())
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
@@ -166,6 +284,7 @@ def test_launchers_reject_invalid_aliases(
     assert result.returncode == 1
     assert "Usage:" in result.stderr
     assert not result.stdout
+    assert not (Path(launcher_environment["HOME"]) / DEFAULT_ROOT).exists()
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
@@ -180,6 +299,7 @@ def test_cdx_requires_profile_file(tmp_path: Path, launcher_environment: dict[st
     assert result.stderr == f"Codex profile file missing: {profile}\n"
     assert not result.stdout
     assert not profile.exists()
+    assert not (tmp_path / DEFAULT_ROOT).exists()
 
 
 @pytest.mark.parametrize("provider", ["claude", "codex"])

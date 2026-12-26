@@ -36,10 +36,14 @@ Use the session and repo to resolve the scope. Ask only when two readings remain
   approval of a plan covers all its steps.
 - Unfinished state worth knowing before starting: uncommitted files and who wrote them, running
   processes, scratch work the next stage depends on, decisions the user left open.
+- For [managed workspaces](../tidy/workspace.md), carry the root, workspace names,
+  outstanding holds and who can release them. Use `status NAME` on resume for
+  the current done-by date, protections and available space.
 - What the user set on the work: boundaries it must not cross, timeboxes, whether commits are
   wanted.
 - Include any requested items, datasets or methods missing from the plan in the local prompt.
-- Free disk space where the next stage writes (`df -h <path>`), when it writes large outputs.
+- For large outputs, report free space from workspace status or `df -h <path>`
+  for other destinations.
 
 ## 2. Gather local context
 

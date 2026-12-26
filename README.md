@@ -127,6 +127,21 @@ To switch tools, ask for a handoff, open the same worktree and say “Continue f
 handoff”. The prompt lives in the worktree's Git directory. Paste the returned prompt
 if that directory is unwritable.
 
+## Manage investigation storage
+
+The [workspace manager](config/skills/tidy/workspace.md) runs on Linux and macOS
+through uv with Python's standard library. It separates scratch from retained
+results, records queued and paused consumers, and reports available space without
+scanning output trees. Each investigation has an expected finish date.
+`status --overdue` lists open work past that date for review. It never deletes files.
+
+The first session through `cde` or `cdx` creates `~/.tidy-workspaces`.
+Both launchers give sessions write access to that shared directory, including
+the registry and retained results across projects. Direct `claude` and `codex`
+invocations bypass this setup. Projects need no dependency or tracked configuration.
+A hard storage limit requires a bounded filesystem or an operating system quota.
+[How storage is tracked](ARCHITECTURE.md#workspace-storage).
+
 ## Evaluate a workflow
 
 Use comparable periods to look for changes in status requests, reply length or shell

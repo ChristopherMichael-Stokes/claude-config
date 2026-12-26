@@ -14,4 +14,13 @@ if [ "$#" -gt 0 ]; then
             ;;
     esac
 fi
-CLAUDE_CONFIG_DIR="$config_dir" exec claude "$@"
+export CLAUDE_CONFIG_DIR="$config_dir"
+for arg do
+    case "$arg" in
+        --) break ;;
+        -h|--help|-v|--version) exec claude "$@" ;;
+    esac
+done
+TIDY_WORKSPACE_ROOT=$(uv run --no-config --script "$HOME/.claude/skills/tidy/workspace.py" launch-root) || exit $?
+export TIDY_WORKSPACE_ROOT
+exec claude --add-dir="$TIDY_WORKSPACE_ROOT" "$@"

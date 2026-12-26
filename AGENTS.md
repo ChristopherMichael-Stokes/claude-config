@@ -3,6 +3,8 @@
 Use this repo to try, evaluate and improve how Claude Code and Codex work.
 When changing a workflow, consider what it helps accomplish and where it adds friction.
 Concrete cases and [local audit data](ARCHITECTURE.md#usage-audit) can help judge the trade-off.
+Automate setup and upkeep through the existing entrypoints. Run required commands
+yourself so the user never has to maintain this repo by hand.
 
 Claude reads linked files under `config/` directly. Codex uses generated instructions,
 roles and hook registrations plus linked skills. Run `make build` after changing shared

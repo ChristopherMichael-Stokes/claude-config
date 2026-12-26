@@ -75,6 +75,46 @@ standard input. Above 500 words outside fenced code blocks, it asks for a shorte
 or an opening line explaining the length. When `stop_hook_active` is true it allows the
 reply through. Subagent replies bypass the Stop hook.
 
+## Workspace storage
+
+The `cde` and `cdx` launchers use [workspace.py](config/skills/tidy/workspace.py)
+to create a private `~/.tidy-workspaces` on first use. They validate the store
+before exporting `TIDY_WORKSPACE_ROOT` and passing `--add-dir` to the provider.
+Startup reads the registry identity without loading individual workspaces.
+An explicit root must already be initialized. This prevents a missing mount
+from silently redirecting new writes to the underlying filesystem.
+
+One local SQLite registry serves all projects on the machine. The workspace
+owner is the working directory at creation. Each workspace has separate scratch
+and retained directories. The registry keeps the name even after scratch is gone.
+Directory identities and hidden markers detect replacement. This assumes cooperative
+writers under one account. Use a dedicated local directory without nested mounts.
+
+Each new workspace records its expected last day of use as a local calendar date.
+Creation counts overdue open workspaces using a SQLite index. `status --overdue`
+filters in SQLite before checking the matching directories. Undated records
+remain readable. Only an explicit action changes a date or closes a workspace.
+
+SQLite transactions serialize lifecycle changes. A foreground command registers
+before launch and leaves the transaction before executing. An inherited file
+lock blocks recovery while a process still holds it. A persistent run record
+protects interrupted work until explicit recovery. Commands that detach or close
+inherited descriptors need explicit holds through their last use.
+
+Finishing blocks new commands and requires all holds and run records to be clear.
+Retirement renames scratch within the workspace. Changes to SQLite and directory
+entries are separate operations. After an interruption check reported path
+problems before taking further action. Preserve the registry and both directories
+for inspection. The tool has no recursive removal operation.
+
+Python's `shutil.disk_usage` queries the filesystem at the destination.
+The operating system may reflect an inherited
+[ext4 project limit](https://man7.org/linux/man-pages/man1/chattr.1.html)
+or an [APFS volume quota](https://support.apple.com/guide/disk-utility/add-delete-or-erase-apfs-volumes-dskua9e6a110/mac).
+Use a shared limit for the entire root if concurrent investigations must share
+a budget. The preflight check reserves no blocks and cannot constrain writes
+after launch. Explicit paths outside the workspace bypass its storage policy.
+
 ## Usage audit
 
 [audit.py](audit.py) counts user prompts, phrases associated with frustration or status
