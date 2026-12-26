@@ -196,6 +196,9 @@ way. Consider simplifying or removing a rule before adding one.
 - Prefer measured physical quantities. Call out added tunables.
 - For open research, omit licence and commercial-use checks, columns, caveats,
   ranking and filtering unless I ask.
+- Choose only trustworthy third-party tools with strong maintenance by an active
+  community. Verify that no licence restriction or paid upgrade limits our use.
+  Ask for this evidence when delegating tool selection.
 - Before recommending or shortlisting a model, library or method, run `date`,
   check for successors and newer rivals, and give each candidate's release date.
 
