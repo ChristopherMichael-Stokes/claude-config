@@ -175,8 +175,8 @@ for the provider-specific paths.
 - `guard_shellcheck_rules.py` denies commands with ShellCheck SC2094 (read and write the same file
   in one pipeline), SC2088 (quoted tilde, except in a `grep`/`rg` argument), SC2146 (ungrouped
   `find -o`) or SC2216 (pipe into `rm`).
-- `guard_reply_length.py` sends a reply over 500 words (outside code blocks) back once to be
-  shortened.
+- `guard_reply_length.py` sends a reply far over the target length (outside code blocks) back once to
+  be shortened.
 
 ## Local state
 

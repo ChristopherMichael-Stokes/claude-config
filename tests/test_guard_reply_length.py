@@ -27,6 +27,7 @@ def load_hook() -> ModuleType:
 hook = load_hook()
 
 CAP = 500
+TARGET = 180
 LONG_WORDS = 1000
 
 
@@ -48,11 +49,12 @@ def test_reply_of_exactly_the_cap_is_allowed() -> None:
     assert review(words(CAP)) is None
 
 
-def test_reply_one_word_over_the_cap_is_blocked_with_both_numbers() -> None:
+def test_reply_over_the_cap_is_blocked_naming_only_the_target() -> None:
     reason = review(words(CAP + 1))
     assert reason is not None
     assert f"{CAP + 1} words" in reason
-    assert f"the cap is {CAP}." in reason
+    assert f"the target is {TARGET}." in reason
+    assert f"{CAP} " not in reason
 
 
 @pytest.mark.parametrize("fence", ["```", "~~~"])

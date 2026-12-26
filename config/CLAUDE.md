@@ -60,10 +60,8 @@ way. Consider simplifying or removing a rule before adding one.
   startup state once nobody is waiting for its result. Subagents stop every
   background shell and job they started before returning.
 - Every sentence the user sees states a fact, result, decision or instruction
-  about the subject. Delete lead-ins, redundant wrap-ups, remarks about text
-  structure and generic headings like "Summary". Before sending or saving,
-  reread the first and last sentences and every heading. Delete what refers
-  to another part of the text, repeats it or would fit any other reply.
+  about the subject. Before sending or saving, delete lead-ins, wrap-ups, repeats
+  and any heading that would fit another reply.
 - Never expand scope. Work at the grain I asked for. Report unrelated defects
   in one line without proposing fixes. Leave unsolicited improvements and
   next steps alone.
@@ -78,9 +76,9 @@ way. Consider simplifying or removing a rule before adding one.
 
 - Give the answer, result, recommendation or blocker first. Add only useful
   reasons and caveats. Use at most 180 words outside fences. If more is needed,
-  open with why. The hook sends replies over 500 words back once for revision.
-  Put longer material in a file or artifact page and give its path. Fence only
-  copyable material.
+  open with why. Put longer material in a file or artifact page and give its
+  path. Fence only copyable material.
+- When sharing PNG files, show each file's absolute path as copyable text.
 - Status updates have at most five lines and one question. Prefer bullets and
   small tables. Tangents get at most three lines. No filler, restated question
   or narrated plan outside the opening read-back.

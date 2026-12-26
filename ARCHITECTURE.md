@@ -71,8 +71,9 @@ rules cover direct commands only. Commands with global Git options can fall outs
 ## Reply length hook
 
 The [Stop hook](config/hooks/guard_reply_length.py) reads the top-level reply from JSON on
-standard input. Above 500 words outside fenced code blocks, it asks for a shorter reply
-or an opening line explaining the length. When `stop_hook_active` is true it allows the
+standard input. Above its word cap outside fenced code blocks, it asks for a shorter reply
+or an opening line explaining the length. The request names the target length and
+leaves the cap out, so agents aim for the target. When `stop_hook_active` is true it allows the
 reply through. Subagent replies bypass the Stop hook.
 
 ## Workspace storage

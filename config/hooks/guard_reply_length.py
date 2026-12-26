@@ -13,9 +13,9 @@ block opens with a line starting with three backticks or three tildes and closes
 starting with the same fence; a fence that never closes is not a block and its text counts.
 
 The hook reads the Stop JSON payload on stdin. A reply over the cap is sent back as a JSON document
-on stdout whose reason says why it is wrong and asks for a reply within the cap, or for the long
-reply again opened by a line saying why it needs its length; a reply within the cap prints nothing.
-A reply is sent
+on stdout whose reason names the target length and asks for a reply within it, or for the long reply
+again opened by a line saying why it needs its length. The reason leaves the cap out, so the cap
+does not become the target. A reply within the cap prints nothing. A reply is sent
 back at most once per turn: when the payload says a Stop hook already continued the turn, the reply
 is allowed whatever its length. Invalid stdin raises.
 """
@@ -26,14 +26,15 @@ import sys
 
 from pydantic import BaseModel, ConfigDict
 
-# The user's figure.
+# The user's figures.
 REPLY_WORD_CAP = 500
+REPLY_WORD_TARGET = 180
 
 FENCED_BLOCK = re.compile(r"^(```|~~~)[^\n]*\n(?:.*\n)*?\1[^\n]*$", re.MULTILINE)
 BLOCK_DECISION = "block"
 BLOCK_REASON_TEMPLATE = (
-    "Blocked: this reply has {count} words outside fenced blocks; the cap is {cap}. "
-    "The user's reading time is limited. Send the reply again within the cap, answer first; "
+    "Blocked: this reply has {count} words outside fenced blocks; the target is {target}. "
+    "The user's reading time is limited. Send the reply again within the target, answer first; "
     "material that does not fit goes in a file or page that the reply points to. "
     "If the reply needs its length, send it again with a first line saying why."
 )
@@ -61,7 +62,7 @@ def count_reply_words(reply: str) -> int:
 
 def block_reason(word_count: int) -> str:
     """Return the message that sends a reply of 'word_count' words back to the model."""
-    return BLOCK_REASON_TEMPLATE.format(count=word_count, cap=REPLY_WORD_CAP)
+    return BLOCK_REASON_TEMPLATE.format(count=word_count, target=REPLY_WORD_TARGET)
 
 
 def review_reply(payload: HookPayload) -> str | None:
