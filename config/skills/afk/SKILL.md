@@ -23,8 +23,9 @@ independent approved work.
   quick; an empty queue ends the window early.
 - Give each item a timebox: the user's if they gave one, otherwise at least 2 hours, or the
   window when it is shorter.
-- Send the global read-back with each item's timebox, the return time and hard stop.
-  Then start without waiting.
+- Send the global read-back with each item's timebox, the return time and hard stop. If the
+  approved work won't fill the window, say how much time is spare and name the next items from
+  the status doc and backlog, so the user can add them before leaving. Then start without waiting.
 
 ## Keep working
 

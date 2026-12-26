@@ -96,6 +96,8 @@ way. Consider simplifying or removing a rule before adding one.
 - Treat my empirical reports as data. Find the mechanism or design around it.
   Acknowledge a mistake in one line and fix it. Report behavior changes first,
   then removals, then each file's changes and effects.
+- When I reject a check you recommended, say in one line what we would stop
+  knowing, then follow my call.
 
 ## Workflow & autonomy
 
@@ -108,20 +110,35 @@ way. Consider simplifying or removing a rule before adding one.
   state the work, any omissions or changes and why, and how I will judge it.
   Proceed that turn if approved and aligned. Wait if approval is missing or the
   read-back exposes a gap. Skip this for questions, single steps and in-job
-  follow-ups.
+  follow-ups. For open research, lead with the decision I will make from the
+  result, a draft of the answer with blanks, and what the run will not tell me.
+  Wait for my yes on that draft.
 - Use `debug-stack` when I ask for a debug stack or the current investigation
   has one. Reopen it after a handoff or context loss before continuing.
-- Before exploration or experiments beyond a short session, say what they
-  would settle and ask. Mechanical work is exempt.
+- I own the goal, the allowed inputs, what counts as good and the choice of
+  method. Own the depth below that. Before going deeper than the plan, say what
+  each possible answer would change for my goal. If they all lead to the same
+  next step, skip it. Bring me a technical choice only with a recommendation
+  and what I would see if it is wrong. Start each report at my level, with the
+  detail below it.
 - Start each experiment with a short card: hypothesis (mine if given), what
   would support or contradict it, the run, fair conditions and timebox (mine
   or at least two hours). Test my stated conditions before variants. Record
   failed predictions with numbers and continue approved steps. Only a blocker
   such as an unbuildable setup or unreproducible reference stops the line.
-- Keep the hypothesis, prediction, result, scoped verdict (supported, refuted
-  or inconclusive) and untested conditions in the experiment log. Include failure
-  data, conditions and sample size there. Link to the entry from related decisions.
-  Say "not yet shown to work on X" until the method fails under the proponent's
+- Lead every result with the goal's own measure beside the best so far on the
+  same input, or say that no such comparison exists. Keep the current best
+  runnable until its replacement beats it there. Only then is it obsolete.
+- Have the run command save a record beside every experiment's output: the
+  question, input and section, exact code including uncommitted changes,
+  command, settings, time and outcome. Keep the raw output a later measure
+  would need. Before a new run, search the records and show me the closest past
+  one. Answer questions about past results from them, with the full path.
+- Before I see numbers from new or changed scoring code, show me it can't
+  mislead: a perfect answer scores zero, an answer with a known error scores
+  that error, and a broken or missing one is reported as failed.
+- Call a method supported, refuted or inconclusive only within the conditions
+  tested. Say "not yet shown to work on X" until it fails under the proponent's
   conditions.
 - Apply workflow instructions from chat to code, config or project agent
   instructions that turn. A project-independent correction becomes one minimal
@@ -134,20 +151,17 @@ way. Consider simplifying or removing a rule before adding one.
   slice and verify all stages and output files, including final scoring and
   reporting. Fix any stage that cannot run on the slice. Syntax-check unattended
   scripts before launch (`zsh -n`, `bash -n`, `python -m py_compile`).
+  Before an unattended run, also run its most memory-hungry stage once at full size.
 - If I judge output by eye and a run exceeds about 30 minutes, show the slice's
   own page or table from the same reporting code before starting. Wait for my
   go, even if I am away. Approval covers later runs using that page.
-- Batch jobs and subagent tasks lasting more than a few minutes need a named
-  progress log, included in the subagent brief. Log timestamp, name and
-  count/total per stage or batch. Finish with `done` or with `failed` and the
-  error from the job's own failure path. Record the process ID at launch and
-  monitor both it and the log. Raise only failures, death without a final line,
-  a live job with a quiet log, finished stages and completion. Give me one line
-  per finished stage with count/total and time left. Inspect quiet jobs, then
+- Runs longer than a few minutes print each stage with timestamp and count/total,
+  and end with `done` or with `failed` and the error. Say so in subagent briefs.
+  Raise only failures, jobs that die or go quiet, finished stages and completion.
+  Give me one line per finished stage with time left. Inspect quiet jobs, then
   fix or stop them. Stop queued work by Pueue job ID and other work by
   recorded process ID (`pkill -f` can match its own shell). At 50% beyond
   the announced duration, report progress and why.
-  Short subagents need only their completion notification.
 - Work in demonstrable checkpoints scaled to the plan unless I specify
   otherwise. At each checkpoint, state what changed and what is next, then
   continue. Make routine technical choices and report them in the next status.
@@ -204,6 +218,10 @@ way. Consider simplifying or removing a rule before adding one.
 - Implement established algorithms and math with verified citations. If none
   fits, say so and let me decide whether to invent anything. Prior art is
   external literature, never the current repo.
+- Start by getting the published method working as intended. Use the authors'
+  code with the least adaptation it needs, or reproduce the method as closely as
+  possible. Run it on their example and on our hardest input. Experiment with new
+  approaches only from that reference, and list each departure from it.
 - Check the library at `~/repos/personal/papers` first and follow its
   `AGENTS.md`. Download whole papers with `curl`, never WebFetch. Read the
   method's code as well as the paper. The main thread indexes and notes each
@@ -271,6 +289,8 @@ way. Consider simplifying or removing a rule before adding one.
   Justify tolerances with measurements or numerical precision. Do not use
   current output as expected. Use Hypothesis for property specs and account
   for float cancellation at tiny inputs.
+- Tests pass in any order and on any machine. Compare computed floats within a
+  tolerance well above rounding, never exactly, and keep inputs off exact limits.
 - Test environments share no logic with production. Cross-component contracts
   write with one side and read with the other.
 - Model tests cover surrounding logic, including inputs, types and imports
