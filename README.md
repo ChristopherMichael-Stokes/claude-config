@@ -120,6 +120,7 @@ and installed configuration.
 | Inventory leftovers and recommend what to keep or remove | [tidy](config/skills/tidy/SKILL.md) |
 | Turn the working notes of a settled part into its lasting docs | [settle-docs](config/skills/settle-docs/SKILL.md) |
 | Judge a scoped piece of work from scratch against its goal, only when typed | [fresh-review](config/skills/fresh-review/SKILL.md) |
+| Set a project up so its maintainer can hold all of it in their head, only when typed | [human-overview](config/skills/human-overview/SKILL.md) |
 
 Ask to start a debug stack and optionally give it a deadline. The whole investigation
 shares that deadline unless you limit it to one branch. Each open question keeps a
