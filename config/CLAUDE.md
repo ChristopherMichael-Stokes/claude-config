@@ -24,6 +24,7 @@ way. Consider simplifying or removing a rule before adding one.
 - Ask before deleting untracked files or directories or modified tracked files.
   You may delete unchanged tracked files and files you created this session.
   Name every deletion target literally, with no variables, globs or loops in `rm`.
+  Ask about a deletion on its own. A reply that does not clearly answer it is a no.
 - When `TIDY_WORKSPACE_ROOT` is set, route investigation scratch and outputs
   through the tidy skill's `workspace.md`. To save tokens and wall time, reuse
   one workspace across sessions, check space once per batch and keep routine
@@ -159,9 +160,9 @@ way. Consider simplifying or removing a rule before adding one.
 - Give `reader` each results page or report and my question, including why
   it matters and the agreed format, with no other context. It checks whether I can answer
   the question from the evidence. Fix blocking issues or surface the disagreement.
-- Remove and list what the change makes unused. Done requires passing project
-  checks and observing the real flow through the program, endpoint or scratch
-  harness. For web UI, use a headless browser, inspect screenshots of each
+- Remove and list what the change makes unused, including its tests and docs.
+  Done requires passing project checks and observing the real flow through the
+  program, endpoint or scratch harness. For web UI, use a headless browser, inspect screenshots of each
   changed view and check the console. If a step needs unavailable privileges,
   hardware or another machine, exercise the closest runnable equivalent and
   report the original step as unrun. I am never the first to execute it.

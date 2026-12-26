@@ -1,5 +1,8 @@
 # Investigation workspaces
 
+Run routine workspace commands yourself. The user decides what to clean up
+and whether to set a hard storage limit.
+
 Reuse one workspace per investigation across sessions and queued commands.
 Keep workspace details in the local registry and [handoff](../handoff/SKILL.md).
 On resume use `status NAME`.
