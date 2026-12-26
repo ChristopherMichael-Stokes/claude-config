@@ -67,10 +67,13 @@
   "feedbackDrafts": "notify",
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "medium"
+      "effortLevel": "low"
     },
     "claude-fable-5-2": {
       "effortLevel": "medium"
+    },
+    "claude-opus-5-6": {
+      "effortLevel": "xhigh"
     }
   },
   "pluginConfigs": {
@@ -81,6 +84,7 @@
     }
   },
   "autoMemoryEnabled": false,
+  "cleanupPeriodDays": 90,
   "theme": "auto",
   "preferredNotifChannel": "auto",
   "inputNeededNotifEnabled": true,
