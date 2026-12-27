@@ -10,9 +10,9 @@ On resume use `status NAME`.
 ## How sessions find storage
 
 `cde` and `cdx` create `~/.tidy-workspaces` on first use, set
-`TIDY_WORKSPACE_ROOT` and grant access to the shared directory. Each session
-can write the registry, scratch and retained results across projects. Use the
-provided root. No per-project setup or startup inventory is needed.
+`TIDY_WORKSPACE_ROOT` and grant new sessions access to the shared directory.
+Codex restores saved permissions on resume. An older session may need approval
+to write to the provided root. No per-project setup or startup inventory is needed.
 
 An explicit `TIDY_WORKSPACE_ROOT` selects an already initialized store. If
 validation fails, check the recorded path and mount. Never initialize a

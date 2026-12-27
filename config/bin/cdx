@@ -27,4 +27,14 @@ for arg do
 done
 TIDY_WORKSPACE_ROOT=$(uv run --no-config --script "$HOME/.agents/skills/tidy/workspace.py" launch-root) || exit $?
 export TIDY_WORKSPACE_ROOT
-exec codex --add-dir="$TIDY_WORKSPACE_ROOT" "$@"
+
+# Interactive resume restores saved permissions and can reject even a repeated --add-dir.
+case "${1-}" in
+    --profile=*) subcommand=${2-} ;;
+    -p|--profile) subcommand=${3-} ;;
+    *) subcommand=${1-} ;;
+esac
+if [ "$subcommand" != resume ]; then
+    set -- "--add-dir=$TIDY_WORKSPACE_ROOT" "$@"
+fi
+exec codex "$@"

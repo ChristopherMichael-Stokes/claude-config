@@ -90,6 +90,9 @@ formats and fails when it finds no typed message.
 The `cde` and `cdx` launchers use [workspace.py](config/skills/tidy/workspace.py)
 to create a private `~/.tidy-workspaces` on first use. They validate the store
 before exporting `TIDY_WORKSPACE_ROOT` and passing `--add-dir` to the provider.
+For `cdx <name> resume`, the launcher still validates and exports the root but
+omits its automatic `--add-dir`. Codex restores the session's saved permissions
+and can reject the flag even when the directory was already writable.
 Startup reads the registry identity without loading individual workspaces.
 An explicit root must already be initialized. This prevents a missing mount
 from silently redirecting new writes to the underlying filesystem.

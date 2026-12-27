@@ -66,6 +66,8 @@ Keep that directory on your `PATH`.
   [Codex profile](https://learn.chatgpt.com/docs/config-file/config-advanced#profiles)
   from `$CODEX_HOME/<name>.config.toml` (default `~/.codex/<name>.config.toml`).
   Create that file with your provider settings before launching it.
+  Use `cdx <name> resume` to pick a session or `cdx <name> resume --last` to reopen
+  the latest one. Codex restores that session's saved directory permissions.
 
 The first argument selects a local profile unless it starts with `-`. Use letters,
 digits, underscores or hyphens in names. Options such as `cde --help` and `cdx --help`
@@ -139,7 +141,7 @@ scanning output trees. Each investigation has an expected finish date.
 `status --overdue` lists open work past that date for review. It never deletes files.
 
 The first session through `cde` or `cdx` creates `~/.tidy-workspaces`.
-Both launchers give sessions write access to that shared directory, including
+Both launchers give new sessions write access to that shared directory, including
 the registry and retained results across projects. Direct `claude` and `codex`
 invocations bypass this setup. Projects need no dependency or tracked configuration.
 A hard storage limit requires a bounded filesystem or an operating system quota.

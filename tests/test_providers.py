@@ -149,7 +149,8 @@ def launcher_environment(tmp_path: Path, request: pytest.FixtureRequest) -> dict
         ("cde", ["example-2_A"], [".claude-example-2_A"]),
         ("cdx", [], [""]),
         ("cdx", ["sample", "exec", "a prompt"], ["", "--profile=sample", "exec", "a prompt"]),
-        ("cdx", ["sample", "resume", "--last"], ["", "--profile=sample", "resume", "--last"]),
+        ("cdx", ["sample", "exec", "resume"], ["", "--profile=sample", "exec", "resume"]),
+        ("cdx", ["sample", "--", "resume"], ["", "--profile=sample", "--", "resume"]),
         ("cdx", ["--", "--version"], ["", "--", "--version"]),
         ("cdx", ["--add-dir=another dir"], ["", "--add-dir=another dir"]),
         ("cdx", ["--sandbox", "read-only"], ["", "--sandbox", "read-only"]),
@@ -181,6 +182,29 @@ def test_launchers(
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
 @pytest.mark.parametrize(
+    ("arguments", "forwarded"),
+    [
+        (["sample", "resume"], ["--profile=sample", "resume"]),
+        (["sample", "resume", "--last"], ["--profile=sample", "resume", "--last"]),
+        (
+            ["--profile", "sample", "resume", "session name"],
+            ["--profile", "sample", "resume", "session name"],
+        ),
+    ],
+)
+def test_cdx_resume_reuses_saved_permissions(
+    tmp_path: Path, launcher_environment: dict[str, str], arguments: list[str], forwarded: list[str]
+) -> None:
+    command = [str(adapter.SOURCE / "bin/cdx"), *arguments]
+    result = subprocess.run(  # noqa: S603
+        command, env=launcher_environment, capture_output=True, text=True, check=True
+    )
+    assert result.stdout.splitlines() == ["", str(tmp_path / DEFAULT_ROOT), *forwarded]
+    assert not result.stderr
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
+@pytest.mark.parametrize(
     ("launcher", "arguments", "forwarded"),
     [
         ("cde", ["--help"], ["--help"]),
@@ -189,6 +213,7 @@ def test_launchers(
         ("cdx", ["--help"], ["--help"]),
         ("cdx", ["-V"], ["-V"]),
         ("cdx", ["sample", "exec", "-h"], ["--profile=sample", "exec", "-h"]),
+        ("cdx", ["sample", "resume", "--help"], ["--profile=sample", "resume", "--help"]),
         ("cdx", ["--version"], ["--version"]),
     ],
 )
