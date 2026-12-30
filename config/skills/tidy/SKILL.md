@@ -58,13 +58,15 @@ Work out the status from the project's tracker, decision log and `git log`, not 
 
 ## Reply
 
-Write one table to a file in the session scratchpad: path, what it is, size, status,
-recommendation, cost to regenerate. Largest first.
-For finished managed scratch, show the current and proposed retired paths in the row.
+Lead with the total space the proposed deletions would free. Show the full table
+in chat, largest first, including every item you recommend keeping. Give each
+item's path, description, size, status, recommendation and cost to regenerate.
+For finished managed scratch, show both the current and proposed retired paths.
 
-The reply stays inside the reply cap: the file's full path, the total size the delete rows would
-free, and each row that is not a keep as one line (path, size, recommendation), largest first.
-Nothing else.
+The 180-word target and the rule to put longer material in a file do not apply
+to this inventory. If asked by a length check to shorten it, explain that the
+user needs every row to choose and keep the table intact. Save a scratch copy
+only if it helps you track the user's choices.
 
 ## After the user picks
 
