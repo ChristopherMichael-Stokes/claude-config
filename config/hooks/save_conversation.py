@@ -7,21 +7,23 @@
 # ///
 """SubagentStart hook for Claude Code and Codex: give a subagent the conversation itself.
 
-The hook reads the SubagentStart JSON payload on stdin and the session transcript it names. It
-writes one Markdown file holding everything the user typed in the session, then the latest part of
-the dialogue, and prints the file's path as context for the subagent. Subagent reports, tool output
-and summaries of earlier context are left out, as neither the user nor the main agent wrote them.
+The hook reads the SubagentStart JSON payload on stdin and resolves the main session transcript.
+It writes everything the user typed and the recent dialogue to one Markdown file, then prints its
+path as context for the subagent. Subagent reports, tool output and summaries of earlier context
+are left out, as neither the user nor the main agent wrote them.
 
 Invalid stdin, an unreadable transcript or one without a typed message raises, so a change in either
 tool's transcript format shows up as a failed hook.
 """
 
 import json
+import os
 import sys
 import tempfile
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import NamedTuple
+from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
@@ -37,7 +39,40 @@ class HookPayload(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     session_id: str
-    transcript_path: Path
+    transcript_path: Path | None
+    turn_id: str | None = None
+
+    def conversation_path(self) -> Path:
+        """Resolve the main transcript from the provider's SubagentStart payload."""
+        if self.turn_id is None:
+            if self.transcript_path is None:
+                message = "Claude SubagentStart requires a transcript path"
+                raise ValueError(message)
+            return self.transcript_path
+
+        root_id = str(UUID(self.session_id))
+        home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser().absolute()
+        sessions = home / "sessions"
+        matches = list(sessions.rglob(f"rollout-*-{root_id}.jsonl"))
+        if not matches:
+            message = f"Codex root transcript {root_id} not found under {sessions}"
+            raise FileNotFoundError(message)
+        if len(matches) > 1:
+            message = f"multiple Codex root transcripts found for {root_id} under {sessions}"
+            raise ValueError(message)
+
+        path = matches[0]
+        with path.open(encoding="utf-8") as transcript:
+            metadata = json.loads(transcript.readline())
+        match metadata:
+            case {"type": "session_meta", "payload": {"id": session_id} as payload} if (
+                session_id == root_id
+            ):
+                source = payload.get("source")
+                if not (isinstance(source, dict) and "subagent" in source):
+                    return path
+        message = f"invalid Codex root session metadata for {root_id} in {path}"
+        raise ValueError(message)
 
 
 class Turn(NamedTuple):
@@ -141,7 +176,7 @@ def render(dialogue: list[Turn]) -> str:
 def main() -> None:
     """Write the conversation file and hand its path to the subagent."""
     payload = HookPayload.model_validate_json(sys.stdin.read())
-    with payload.transcript_path.open(encoding="utf-8") as transcript:
+    with payload.conversation_path().open(encoding="utf-8") as transcript:
         text = render(list(turns(transcript)))
     target = Path(tempfile.mkdtemp(prefix="conversation-")) / f"{payload.session_id}.md"
     target.write_text(text, encoding="utf-8")

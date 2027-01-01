@@ -79,11 +79,15 @@ reply through. Subagent replies bypass the Stop hook.
 
 ## Conversation hook
 
-The [SubagentStart hook](config/hooks/save_conversation.py) runs when the `second-look` role
-starts. It reads the session transcript, writes what the user typed and the latest 4,500 words of
-dialogue to a temporary file, and passes the role its path. The role judges the conversation
-itself, so the calling agent cannot leave anything out. The hook reads both providers' transcript
-formats and fails when it finds no typed message.
+The [SubagentStart hook](config/hooks/save_conversation.py) gives `second-look` a private
+temporary file containing what the user typed and the latest 4,500 words of dialogue.
+The hook reads Claude Code's supplied transcript directly.
+
+Codex supplies the [child's transcript path and the root session ID](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/hook_runtime.rs#L130-L170).
+The hook recognises Codex by its [`turn_id` field](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/hooks/schema/generated/subagent-start.command.input.schema.json).
+It finds the root rollout by session ID under `$CODEX_HOME/sessions` (default
+`~/.codex/sessions`) and verifies its metadata. Missing, ambiguous or mismatched rollouts
+fail the hook. Both providers require at least one typed message.
 
 ## Workspace storage
 

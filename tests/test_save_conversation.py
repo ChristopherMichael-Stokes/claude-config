@@ -1,6 +1,7 @@
 """Tests for the hook that hands a subagent the conversation, run as the providers run it."""
 
 import json
+import os
 import re
 import subprocess
 from collections.abc import Mapping, Sequence
@@ -11,6 +12,8 @@ import pytest
 HOOK_PATH = Path(__file__).resolve().parent.parent / "config" / "hooks" / "save_conversation.py"
 SENT = "2026-01-02T03:04:05.000Z"
 HUMAN = {"kind": "human"}
+ROOT_ID = "bba25daa-7497-4409-a8bd-76501747429e"
+CHILD_ID = "37afe8a5-fb6a-4c23-a96f-d209b92032f4"
 # more words than the recent part of the file holds
 LONG_REPLY = " ".join(["word"] * 5000)
 
@@ -31,23 +34,40 @@ def queued(origin: Record, prompt: object) -> Record:
     return {"type": "attachment", "timestamp": SENT, "attachment": attachment}
 
 
-def run_hook(folder: Path, records: Sequence[Record]) -> subprocess.CompletedProcess[str]:
-    """Run the hook on a transcript holding 'records', keeping its output in 'folder'."""
+def write_transcript(path: Path, records: Sequence[Record]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(record) + "\n" for record in records))
+
+
+def rollout(folder: Path, session_id: str, date: str = "2026-01-02") -> Path:
+    day = folder / "sessions" / "2026" / "01" / date[-2:]
+    return day / f"rollout-{date}T03-04-05-{session_id}.jsonl"
+
+
+def session_meta(session_id: str, source: object = "cli") -> Record:
+    return {"type": "session_meta", "payload": {"id": session_id, "source": source}}
+
+
+def run_hook(
+    folder: Path, records: Sequence[Record], **fields: object
+) -> subprocess.CompletedProcess[str]:
+    """Run the hook with an isolated Codex home and temporary directory."""
     transcript = folder / "transcript.jsonl"
-    transcript.write_text("".join(json.dumps(record) + "\n" for record in records))
-    payload = {"session_id": "session", "transcript_path": str(transcript)}
+    write_transcript(transcript, records)
+    payload = {"session_id": "session", "transcript_path": str(transcript), **fields}
     return subprocess.run(  # noqa: S603
         [str(HOOK_PATH)],
         input=json.dumps(payload),
+        env={**os.environ, "CODEX_HOME": str(folder), "TMPDIR": str(folder)},
         capture_output=True,
         text=True,
         check=False,
     )
 
 
-def saved(folder: Path, records: Sequence[Record]) -> tuple[str, str]:
+def saved(folder: Path, records: Sequence[Record], **fields: object) -> tuple[str, str]:
     """Return what the user typed and the recent dialogue, as the subagent would read them."""
-    result = run_hook(folder, records)
+    result = run_hook(folder, records, **fields)
     assert result.returncode == 0, result.stderr
     output = json.loads(result.stdout)["hookSpecificOutput"]
     assert output["hookEventName"] == "SubagentStart"
@@ -87,19 +107,77 @@ def test_claude_transcript_keeps_only_the_dialogue(tmp_path: Path) -> None:
         assert text not in typed + recent
 
 
-def test_codex_transcript_keeps_only_the_dialogue(tmp_path: Path) -> None:
-    typed, recent = saved(
-        tmp_path,
+@pytest.mark.parametrize("has_child_path", [True, False])
+def test_codex_transcript_keeps_only_the_root_dialogue(
+    tmp_path: Path, *, has_child_path: bool
+) -> None:
+    child = rollout(tmp_path, CHILD_ID)
+    write_transcript(
+        child,
         [
+            session_meta(CHILD_ID, {"subagent": "other"}),
+            codex("UserMessage", content="child input"),
+        ],
+    )
+    write_transcript(
+        rollout(tmp_path, ROOT_ID),
+        [
+            session_meta(ROOT_ID),
             codex("UserMessage", content=[{"type": "text", "text": "first request"}]),
             codex("CommandExecution", command="secret-command"),
             codex("AgentMessage", content=[{"type": "Text", "text": "agent reply"}]),
         ],
     )
-    assert "first request" in typed
+    typed, recent = saved(
+        tmp_path,
+        [],
+        session_id=ROOT_ID,
+        turn_id="turn",
+        transcript_path=str(child) if has_child_path else None,
+    )
+    assert "- 01-02T03:04 first request\n" in typed
     assert "agent reply" not in typed
-    assert "agent reply" in recent
-    assert "secret-command" not in typed + recent
+    assert "### 01-02T03:04 AGENT\n\nagent reply\n" in recent
+    for text in ("secret-command", "child input"):
+        assert text not in typed + recent
+
+
+@pytest.mark.parametrize(
+    ("root_metadata", "duplicate", "error"),
+    [
+        (None, False, "not found"),
+        (codex("UserMessage", content="root input"), False, "invalid Codex root session metadata"),
+        (session_meta(CHILD_ID), False, "invalid Codex root session metadata"),
+        (
+            session_meta(ROOT_ID, {"subagent": "other"}),
+            False,
+            "invalid Codex root session metadata",
+        ),
+        (session_meta(ROOT_ID), True, "multiple Codex root transcripts"),
+    ],
+)
+def test_codex_fails_without_a_unique_root(
+    tmp_path: Path, root_metadata: Record | None, error: str, *, duplicate: bool
+) -> None:
+    if root_metadata is not None:
+        write_transcript(
+            rollout(tmp_path, ROOT_ID), [root_metadata, codex("UserMessage", content="root input")]
+        )
+    if duplicate:
+        write_transcript(rollout(tmp_path, ROOT_ID, "2026-01-03"), [session_meta(ROOT_ID)])
+    result = run_hook(
+        tmp_path, [codex("UserMessage", content="child input")], session_id=ROOT_ID, turn_id="turn"
+    )
+    assert result.returncode != 0
+    assert error in result.stderr
+    assert not result.stdout
+
+
+def test_claude_fails_without_a_transcript_path(tmp_path: Path) -> None:
+    result = run_hook(tmp_path, [], transcript_path=None)
+    assert result.returncode != 0
+    assert "Claude SubagentStart requires a transcript path" in result.stderr
+    assert not result.stdout
 
 
 def test_early_requests_survive_a_long_session(tmp_path: Path) -> None:
