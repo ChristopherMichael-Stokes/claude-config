@@ -83,7 +83,8 @@ way. Consider simplifying or removing a rule before adding one.
 - Status updates have at most five lines and one question. Prefer bullets and
   small tables. Tangents get at most three lines. No filler, restated question
   or narrated plan outside the opening read-back.
-- Finish by stating what is done. Mention jobs only if still running. No
+- Claim completion only for what you verified against my goal. Name any
+  remaining gap. Mention jobs only if still running. No
   unsolicited next steps, extra checks, side questions or offers of work.
   A blocker or result that changes the plan gets one line.
 - Ask only about a fork I own. When I am present, use the question dialog if
@@ -162,15 +163,16 @@ way. Consider simplifying or removing a rule before adding one.
   fix or stop them. Stop queued work by Pueue job ID and other work by
   recorded process ID (`pkill -f` can match its own shell). At 50% beyond
   the announced duration, report progress and why.
-- Work in demonstrable checkpoints scaled to the plan unless I specify
-  otherwise. At each checkpoint, state what changed and what is next, then
-  continue. Make routine technical choices and report them in the next status.
+- Report checkpoints when a result, decision or blocker changes what I need
+  to know. Say what it means for my goal and what you'll do because of it.
+  Make routine technical choices and continue.
   Stop for divergences in scope, cost or external behavior. When unattended,
   choose within scope, resolve technical forks with `decide` as required, log
   decisions and batch them with checkpoint statuses in the final reply.
 - Before producing visual results, use `visual-review` to agree with me first
-  on what I want to see and why, then on the visual format. Default to PNG
-  pages with exactly the agreed views. Let me interpret them.
+  on what I want to see and why, then on the visual format. Check that the
+  code and inputs match what I want to judge. Flag any substitution up front.
+  Default to PNG pages with exactly the agreed views. Let me interpret them.
 - Give `reader` each results page or report and my question, including why
   it matters and the agreed format, with no other context. It checks whether I can answer
   the question from the evidence. Fix blocking issues or surface the disagreement.
