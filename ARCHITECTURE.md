@@ -94,6 +94,9 @@ fail the hook. Both providers require at least one typed message.
 The `cde` and `cdx` launchers use [workspace.py](config/skills/tidy/workspace.py)
 to create a private `~/.tidy-workspaces` on first use. They validate the store
 before exporting `TIDY_WORKSPACE_ROOT` and passing `--add-dir` to the provider.
+`cde resume` passes `--resume` with the usual workspace access. `cde attach`
+opens an existing background session directly because Claude expects `attach`
+before any workspace flags.
 For `cdx <name> resume`, the launcher still validates and exports the root but
 omits its automatic `--add-dir`. Codex restores the session's saved permissions
 and can reject the flag even when the directory was already writable.

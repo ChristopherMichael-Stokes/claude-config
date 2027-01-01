@@ -62,6 +62,12 @@ Keep that directory on your `PATH`.
 - `cde` uses `~/.claude`. `cde <name>` uses `~/.claude-<name>`. Sign in on first use
   so Claude creates the profile configuration.
   Run `make install PROVIDER=claude` afterwards to link the shared configuration.
+  Use `cde resume` to pick a conversation or `cde resume <id-or-name>` to resume one.
+  For a running background session, use `cde attach <id-or-name>`. Put the profile
+  before the command when using a separate account, as in `cde <name> resume`
+  or `cde <name> attach <id-or-name>`.
+  An empty `~/.claude-<name>/.cde-use-default` file makes that name an alias for
+  the default account on this machine. Only `cde` reads it.
 - `cdx` uses your normal Codex login and settings. `cdx <name>` selects a local
   [Codex profile](https://learn.chatgpt.com/docs/config-file/config-advanced#profiles)
   from `$CODEX_HOME/<name>.config.toml` (default `~/.codex/<name>.config.toml`).
@@ -69,7 +75,8 @@ Keep that directory on your `PATH`.
   Use `cdx <name> resume` to pick a session or `cdx <name> resume --last` to reopen
   the latest one. Codex restores that session's saved directory permissions.
 
-The first argument selects a local profile unless it starts with `-`. Use letters,
+The first argument selects a local profile unless it starts with `-` or is one of
+`cde`'s reserved commands, `resume` and `attach`. Use letters,
 digits, underscores or hyphens in names. Options such as `cde --help` and `cdx --help`
 pass through to the default account.
 

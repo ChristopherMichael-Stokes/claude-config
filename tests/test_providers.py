@@ -115,6 +115,8 @@ def test_install(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def launcher_environment(tmp_path: Path, request: pytest.FixtureRequest) -> dict[str, str]:
     """Provide isolated CLI executables that expose their environment and arguments."""
     (tmp_path / ".claude").mkdir()
+    (tmp_path / ".claude-main").mkdir()
+    (tmp_path / ".claude-main/.cde-use-default").touch()
     (tmp_path / ".claude/skills").symlink_to(adapter.SOURCE / "skills")
     (tmp_path / ".agents/skills").mkdir(parents=True)
     (tmp_path / ".agents/skills/tidy").symlink_to(adapter.SOURCE / "skills/tidy")
@@ -142,6 +144,16 @@ def launcher_environment(tmp_path: Path, request: pytest.FixtureRequest) -> dict
     ("launcher", "arguments", "expected"),
     [
         ("cde", [], [".claude"]),
+        ("cde", ["main"], [".claude"]),
+        ("cde", ["main", "resume"], [".claude", "--resume"]),
+        ("cde", ["resume"], [".claude", "--resume"]),
+        ("cde", ["--resume", "session name"], [".claude", "--resume", "session name"]),
+        (
+            "cde",
+            ["sample", "resume", "session name"],
+            [".claude-sample", "--resume", "session name"],
+        ),
+        ("cde", ["sample", "--", "resume"], [".claude-sample", "--", "resume"]),
         ("cde", ["sample", "exec", "a prompt"], [".claude-sample", "exec", "a prompt"]),
         ("cde", ["sample", "a prompt"], [".claude-sample", "a prompt"]),
         ("cde", ["--", "--help"], [".claude", "--", "--help"]),
@@ -178,6 +190,30 @@ def test_launchers(
     assert not result.stderr
     if launcher == "cde" and config_dir != ".claude":
         assert not (tmp_path / config_dir).exists()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")
+@pytest.mark.parametrize(
+    ("arguments", "config_dir", "target"),
+    [
+        (["attach", "1234abcd"], ".claude", "1234abcd"),
+        (["main", "attach", "1234abcd"], ".claude", "1234abcd"),
+        (["sample", "attach", "session name"], ".claude-sample", "session name"),
+    ],
+)
+def test_cde_attach(
+    tmp_path: Path,
+    launcher_environment: dict[str, str],
+    arguments: list[str],
+    config_dir: str,
+    target: str,
+) -> None:
+    command = [str(adapter.SOURCE / "bin/cde"), *arguments]
+    result = subprocess.run(  # noqa: S603
+        command, env=launcher_environment, capture_output=True, text=True, check=True
+    )
+    assert result.stdout.splitlines() == [str(tmp_path / config_dir), "", "attach", target]
+    assert not (tmp_path / DEFAULT_ROOT).exists()
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX launchers")

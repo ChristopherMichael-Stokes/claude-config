@@ -3,18 +3,25 @@
 config_dir="$HOME/.claude"
 if [ "$#" -gt 0 ]; then
     case "$1" in
-        -*) ;;
+        -*|resume|attach) ;;
         ''|*[!A-Za-z0-9_-]*)
             printf '%s\n' 'Usage: cde [account_alias] [claude arguments...]' >&2
             exit 1
             ;;
         *)
-            config_dir="$HOME/.claude-$1"
+            if [ ! -f "$HOME/.claude-$1/.cde-use-default" ]; then
+                config_dir="$HOME/.claude-$1"
+            fi
             shift
             ;;
     esac
 fi
 export CLAUDE_CONFIG_DIR="$config_dir"
+case "${1-}" in
+    resume) shift; set -- --resume "$@" ;;
+    # Claude recognises attach only before global flags such as --add-dir.
+    attach) exec claude "$@" ;;
+esac
 for arg do
     case "$arg" in
         --) break ;;
